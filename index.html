@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<title>SeRT - Pondok Sepang Indah</title>
+<meta name="theme-color" content="#1D5C6B" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brandblue: '#1D5C6B',
+          brandblueDark: '#134452',
+          brandgreen: '#2E6B3E',
+          brandgreenDark: '#1F4D2B'
+        }
+      }
+    }
+  };
+</script>
+<style>
+/* =========================================================
+   SeRT Pondok Sepang Indah — tampilan ramah mata
+   Sasaran: warga laki-laki 20–50 tahun
+   - Latar abu kehijauan redup (bukan putih menyilaukan)
+   - Teks abu-gelap kebiruan (bukan hitam pekat)
+   - Huruf dasar 16px, tombol & kolom isian min. 48px
+   - Mode gelap otomatis mengikuti pengaturan HP
+   Nama kelas sama dengan versi awal, jadi script.js tidak perlu diubah.
+   ========================================================= */
+
+:root{
+  --bg:#ECEFEC;
+  --surface:#F8F9F7;
+  --surface-2:#E4E9E6;
+  --text:#1E272B;
+  --text-secondary:#43515A;
+  --text-muted:#5E6B71;
+  --border:#CFD6D2;
+
+  --blue:#1D5C6B;          /* warna utama: hijau petrol */
+  --blue-strong:#134452;
+  --blue-bg:#DCEAED;
+  --green:#2E6B3E;
+  --green-strong:#1F4D2B;
+  --green-bg:#DFEDE2;
+  --red:#A5372F;
+  --red-bg:#F6E1DE;
+  --amber:#8A5A12;
+  --amber-bg:#F4E8CF;
+
+  --idcard-bg:#1D5C6B;
+  --idcard-text:#F2F7F6;
+  --overlay:rgba(24,32,36,.55);
+  --shadow:0 2px 6px rgba(30,39,43,.07);
+  --shadow-pop:0 12px 32px rgba(30,39,43,.22);
+
+  --r-card:16px;
+  --r-ctl:12px;
+  --r-chip:8px;
+}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#13181B;
+    --surface:#1C2327;
+    --surface-2:#252E33;
+    --text:#E2E7E5;
+    --text-secondary:#B2BDBA;
+    --text-muted:#93A09D;
+    --border:#313C41;
+
+    --blue:#6DB6C6;
+    --blue-strong:#A8DAE5;
+    --blue-bg:#1F3B43;
+    --green:#7CC28E;
+    --green-strong:#A9DDB6;
+    --green-bg:#1F3A27;
+    --red:#EE8E85;
+    --red-bg:#43231F;
+    --amber:#E3B866;
+    --amber-bg:#3E3219;
+
+    --idcard-bg:#1F4A56;
+    --idcard-text:#EEF5F4;
+    --overlay:rgba(0,0,0,.65);
+    --shadow:0 2px 6px rgba(0,0,0,.35);
+    --shadow-pop:0 12px 32px rgba(0,0,0,.55);
+  }
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font-family:inherit;}
+[hidden]{display:none !important;} /* atribut hidden harus menang atas display:flex */
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
+
+.view{display:none;min-height:100vh;}
+.view.active{display:block;}
+.app-shell{max-width:480px;margin:0 auto;padding:16px 16px 40px;position:relative;}
+
+/* ---- Splash screen ---- */
+.splash-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
+.splash-logo{width:280px;max-width:78%;height:auto;}
+
+/* ---- Login & daftar ---- */
+.login-box{max-width:420px;margin:48px auto;padding:24px 20px;}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.brand h1{font-size:22px;font-weight:700;margin:0;line-height:1.25;}
+.brand-icon{width:44px;height:44px;border-radius:12px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#F2F7F6;flex-shrink:0;}
+.brand-icon svg{width:24px;height:24px;}
+.muted{color:var(--text-secondary);font-size:15px;margin:0 0 20px;}
+label{display:block;font-size:15px;font-weight:600;color:var(--text-secondary);margin:16px 0 6px;}
+input,select,textarea{
+  width:100%;min-height:48px;padding:12px 14px;
+  border:1.5px solid var(--border);border-radius:var(--r-ctl);
+  font-size:16px;background:var(--surface);color:var(--text);
+}
+input::placeholder,textarea::placeholder{color:var(--text-muted);opacity:1;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg);}
+input[readonly]{background:var(--surface-2);color:var(--text-secondary);}
+textarea{min-height:96px;resize:vertical;}
+.error-text{color:var(--red);font-size:15px;min-height:20px;margin:8px 0 0;font-weight:500;}
+.success-text{color:var(--green);font-size:15px;min-height:20px;margin:8px 0 0;font-weight:600;}
+.header-divider{width:48px;height:4px;background:var(--blue);border-radius:2px;margin:12px 0 18px;}
+.btn{
+  width:100%;min-height:52px;padding:13px 16px;border-radius:var(--r-ctl);border:1.5px solid transparent;
+  font-size:16px;font-weight:700;margin-top:14px;cursor:pointer;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--blue);color:#F2F7F6;}
+@media (prefers-color-scheme: dark){ .btn-primary{color:#0F1A1D;} }
+.btn-secondary{background:transparent;color:var(--blue-strong);border-color:var(--blue);}
+.switch-text{text-align:center;font-size:15px;color:var(--text-secondary);margin-top:20px;}
+.switch-text a{color:var(--blue-strong);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+
+/* ---- Topbar ---- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px;}
+.brand-mini{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;min-width:0;}
+.brand-icon-sm{width:32px;height:32px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#F2F7F6;flex-shrink:0;}
+.brand-icon-sm svg{width:18px;height:18px;}
+.icon-btn{
+  background:var(--surface);border:1.5px solid var(--border);color:var(--text-secondary);cursor:pointer;
+  min-width:44px;min-height:44px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;
+}
+.icon-btn svg{width:22px;height:22px;}
+
+/* ---- Kartu tanda pengenal lama (cadangan) ---- */
+.id-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-card);overflow:hidden;margin-bottom:16px;}
+.id-card-strip{background:var(--blue);color:#F2F7F6;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;}
+.id-card-strip-org{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;}
+.id-card-profile-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.id-card-body{background:var(--blue-bg);display:flex;align-items:center;gap:12px;padding:16px;}
+.id-card-footer{display:flex;gap:6px;padding:12px 16px 16px;border-top:1px dashed var(--border);margin:0 16px;padding-left:0;padding-right:0;}
+.avatar{width:60px;height:60px;border-radius:50%;background:var(--blue);color:#F2F7F6;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;flex-shrink:0;}
+@media (prefers-color-scheme: dark){ .avatar{color:#0F1A1D;} }
+.profile-name{font-weight:700;font-size:18px;margin:0;color:var(--blue-strong);}
+.profile-block{font-size:15px;margin:2px 0 0;color:var(--blue-strong);opacity:.9;}
+.badge-row{display:flex;gap:6px;margin-top:12px;}
+.badge{font-size:14px;font-weight:700;padding:3px 12px;border-radius:var(--r-chip);}
+.badge-green{background:var(--green);color:#F2F7F6;}
+@media (prefers-color-scheme: dark){ .badge-green{color:#0F1A1D;} }
+
+/* ---- Menu utama: 2 kolom, kartu besar ---- */
+.section-label{font-size:16px;font-weight:700;color:var(--text);margin:20px 0 10px 2px;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.menu-tile{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;
+  min-height:122px;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-card);
+  padding:16px;text-align:left;cursor:pointer;
+  font-size:16px;font-weight:700;line-height:1.3;color:var(--text);
+  box-shadow:var(--shadow);
+}
+.menu-tile:active{background:var(--surface-2);transform:translateY(1px);}
+.menu-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.menu-icon svg{width:28px;height:28px;stroke-width:2;}
+.menu-icon-blue{background:var(--blue-bg);color:var(--blue-strong);}
+.menu-icon-green{background:var(--green-bg);color:var(--green-strong);}
+
+/* ---- Header halaman ---- */
+.page-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:20px;font-weight:700;line-height:1.25;}
+.back-btn{
+  background:var(--surface);border:1.5px solid var(--border);color:var(--text);cursor:pointer;
+  min-width:44px;min-height:44px;border-radius:var(--r-ctl);display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.back-btn svg{width:22px;height:22px;}
+
+/* ---- Kartu ringkasan ---- */
+.hero-card{border-radius:var(--r-card);padding:18px;margin-bottom:16px;}
+.hero-blue{background:var(--blue-bg);}
+.hero-green{background:var(--green-bg);}
+.hero-blue .hero-label,.hero-blue .hero-value,.hero-blue .hero-sublabel{color:var(--blue-strong);}
+.hero-green .hero-label,.hero-green .hero-value{color:var(--green-strong);}
+.hero-label{font-size:15px;font-weight:600;margin:0;}
+.hero-value{font-size:30px;font-weight:800;line-height:1.2;margin:4px 0 12px;letter-spacing:-.2px;}
+.hero-sublabel{font-size:15px;font-weight:600;}
+.hero-footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px;}
+.btn-chip{background:var(--blue);color:#F2F7F6;border:none;border-radius:var(--r-ctl);min-height:46px;padding:10px 24px;font-size:16px;font-weight:700;cursor:pointer;}
+@media (prefers-color-scheme: dark){ .btn-chip{color:#0F1A1D;} }
+.detail-list{background:var(--surface);border-radius:12px;padding:4px 14px;margin:8px 0 0;}
+.detail-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);font-size:15px;color:var(--text);}
+.detail-row:last-child{border-bottom:none;}
+.two-col{display:flex;gap:10px;margin-top:12px;}
+.mini-stat{flex:1;background:var(--surface);border-radius:12px;padding:12px 14px;}
+.muted-sm{font-size:13px;color:var(--text-muted);margin:0;}
+.mini-value{font-size:17px;font-weight:700;margin:2px 0 0;}
+.mini-value-green{color:var(--green);}
+.mini-value-red{color:var(--red);}
+
+/* ---- Daftar ---- */
+.list{display:flex;flex-direction:column;gap:10px;}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;}
+.list-item .title{font-size:16px;font-weight:600;margin:0;}
+.list-item .subtitle{font-size:14px;color:var(--text-muted);margin:2px 0 0;}
+.pill{font-size:14px;font-weight:700;padding:4px 12px;border-radius:var(--r-chip);white-space:nowrap;}
+.pill-green{background:var(--green-bg);color:var(--green-strong);}
+.pill-red{background:var(--red-bg);color:var(--red);}
+.amount-green{font-size:16px;font-weight:700;color:var(--green);}
+.amount-red{font-size:16px;font-weight:700;color:var(--red);}
+.icon-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F2F7F6;flex-shrink:0;}
+.icon-circle-green{background:var(--green);}
+.icon-circle-red{background:var(--red);}
+.icon-circle-blue{background:var(--blue);}
+@media (prefers-color-scheme: dark){ .icon-circle{color:#0F1A1D;} }
+.left-row{display:flex;align-items:center;gap:12px;}
+.empty-state{color:var(--text-muted);font-size:15px;padding:24px 0;text-align:center;}
+
+/* ---- Banner informasi warga ---- */
+.banner-wrap{border:1.5px solid var(--border);border-radius:var(--r-card);overflow:hidden;margin-bottom:8px;background:var(--surface);}
+.banner-track{display:flex;transition:transform .5s ease;}
+.banner-slide{min-width:100%;}
+.banner-photo{width:100%;height:170px;object-fit:cover;display:block;background:var(--border);}
+.banner-caption{padding:12px 16px;font-size:16px;font-weight:700;}
+
+form{margin-bottom:20px;}
+
+.menu-tile-badge{position:relative;}
+.tile-badge{
+  position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:14px;font-weight:700;
+  min-width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;padding:0 7px;
+}
+@media (prefers-color-scheme: dark){ .tile-badge{color:#1A0B09;} }
+.section-row{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;}
+.section-row .section-label{margin:0;}
+.chip-btn{border:none;border-radius:10px;min-height:38px;padding:7px 16px;font-size:14px;font-weight:700;cursor:pointer;color:#F2F7F6;}
+@media (prefers-color-scheme: dark){ .chip-btn{color:#0F1A1D;} }
+.chip-btn-green{background:var(--green);}
+.chip-btn-red{background:var(--red);}
+.chip-btn-blue{background:var(--blue);}
+.inline-form{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.inline-form input{margin-bottom:10px;}
+
+/* ---- Form dua kolom ---- */
+.two-col-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.two-col-form > *{min-width:0;}
+.two-col-form label{margin:12px 0 6px;}
+input[type=date]{min-width:0;-webkit-appearance:none;appearance:none;}
+
+/* ---- Header organisasi (Super admin) ---- */
+.org-header{text-align:center;padding:8px 0 16px;}
+.org-title{font-size:19px;font-weight:700;margin:0;line-height:1.3;}
+.org-address{font-size:14px;color:var(--text-secondary);margin:4px 0 0;}
+.sa-header-card{position:relative;background:var(--blue-bg);border-radius:var(--r-card);padding:18px 64px 18px 18px;margin-bottom:16px;}
+.sa-header-card .org-title{color:var(--blue-strong);text-align:left;}
+.sa-header-card .org-address{color:var(--blue-strong);opacity:.9;text-align:left;}
+.sa-header-logout{position:absolute;top:12px;right:12px;color:var(--blue-strong);}
+
+/* ---- Dropdown menu ---- */
+.dropdown-menu{position:absolute;top:60px;left:16px;background:var(--surface);border:1.5px solid var(--border);border-radius:14px;box-shadow:var(--shadow-pop);z-index:10;overflow:hidden;min-width:220px;}
+.dropdown-item{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:none;border:none;padding:12px 16px;font-size:16px;text-align:left;cursor:pointer;color:var(--text);}
+.dropdown-item:hover,.dropdown-item:active{background:var(--surface-2);}
+
+/* ---- Kartu warga digital ---- */
+.idcard{position:relative;background:var(--idcard-bg);border-radius:18px;padding:18px;color:var(--idcard-text);overflow:hidden;margin-bottom:8px;}
+.idcard-shape{display:none;} /* hiasan lingkaran dibuang agar tidak ramai */
+.idcard-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;position:relative;}
+.idcard-chip{width:32px;height:26px;border-radius:7px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;}
+.idcard-chip svg{width:18px;height:18px;}
+.idcard-brand{font-size:13px;font-weight:700;letter-spacing:.6px;opacity:.95;}
+.idcard-mid{display:flex;align-items:flex-start;gap:12px;position:relative;}
+.idavatar-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;}
+.idcard .avatar{background:rgba(255,255,255,.92);color:#134452;}
+.idprofile-link{background:rgba(255,255,255,.2);border:none;color:var(--idcard-text);font-size:13px;font-weight:700;min-height:30px;padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap;}
+.idprofile-link svg{width:14px;height:14px;}
+.idname-block{flex:1;padding-top:2px;min-width:0;}
+.idname-block .profile-name{font-size:19px;font-weight:700;margin:0;color:var(--idcard-text);line-height:1.25;}
+.idname-block .profile-block{font-size:15px;opacity:.9;margin:3px 0 0;color:var(--idcard-text);}
+.badge-row-inline{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.idcard .badge-green{background:rgba(255,255,255,.2);color:var(--idcard-text);}
+.idqr-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;}
+.idqr{width:60px;height:60px;background:#fff;border-radius:10px;padding:6px;display:flex;align-items:center;justify-content:center;}
+.idqr img,.idqr canvas{width:100% !important;height:100% !important;display:block;}
+.idqr-grid{width:100%;height:100%;display:grid;gap:1px;}
+.idqr-grid div{background:var(--blue-strong);}
+.idqr-grid div.off{background:transparent;}
+.idqr-label{font-size:12px;opacity:.9;color:var(--idcard-text);margin:0;}
+
+/* ---- Riwayat pembayaran ---- */
+.small-label{display:block;font-size:14px;color:var(--text-secondary);margin:0 0 4px;}
+.hint-text{font-size:14px;color:var(--text-muted);margin:10px 2px 12px;}
+.table-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;}
+.riwayat-table{width:100%;border-collapse:collapse;font-size:14px;}
+.riwayat-table th{text-align:left;padding:10px;color:var(--text-secondary);font-weight:700;border-bottom:1.5px solid var(--border);background:var(--surface-2);}
+.riwayat-table td{padding:12px 10px;border-bottom:1px solid var(--border);}
+.riwayat-table tr:last-child td{border-bottom:none;}
+.pill-sm{font-size:12px;font-weight:700;padding:3px 9px;border-radius:var(--r-chip);}
+.pill-sm-green{background:var(--green-bg);color:var(--green-strong);}
+.pill-sm-red{background:var(--red-bg);color:var(--red);}
+.pill-sm-amber{background:var(--amber-bg);color:var(--amber);}
+
+/* ---- Layar bayar ---- */
+.qr-box{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:18px;text-align:center;margin-bottom:14px;}
+.qr-frame{width:150px;height:150px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;margin:0 auto;}
+.qr-caption{font-size:14px;color:var(--text-muted);margin:12px 0 0;}
+.status-box{border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;}
+.status-box-green{background:var(--green-bg);color:var(--green-strong);}
+.status-box-red{background:var(--red-bg);color:var(--red);}
+.status-box-amber{background:var(--amber-bg);color:var(--amber);}
+.status-text{font-weight:700;font-size:17px;margin:0;}
+.struk-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:4px 16px;}
+.struk-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px;}
+.struk-row:last-child{border-bottom:none;}
+.btn-disabled{opacity:.5;pointer-events:none;}
+.btn-hubungi{display:flex;align-items:center;gap:8px;background:var(--green);color:#F2F7F6;border-radius:24px;min-height:44px;padding:9px 18px;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;flex-shrink:0;}
+@media (prefers-color-scheme: dark){ .btn-hubungi{color:#0F1A1D;} }
+.banner-slide-empty{display:flex;align-items:center;justify-content:center;min-height:100px;}
+
+/* ---- Modal ---- */
+.app-modal-overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;}
+.app-modal-overlay[hidden]{display:none;}
+.app-modal-box{background:var(--surface);border-radius:18px;padding:24px 20px 20px;max-width:340px;width:100%;box-shadow:var(--shadow-pop);text-align:center;}
+.app-modal-icon{width:48px;height:48px;border-radius:50%;background:var(--blue-bg);color:var(--blue-strong);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.app-modal-icon svg{width:24px;height:24px;}
+.app-modal-icon.app-modal-icon-green{background:var(--green-bg);color:var(--green-strong);}
+.app-modal-message{font-size:16px;color:var(--text);margin:0 0 20px;line-height:1.55;}
+.app-modal-actions{display:flex;gap:10px;justify-content:center;}
+.app-modal-btn{border:1.5px solid transparent;border-radius:var(--r-ctl);min-height:48px;padding:10px 18px;font-size:16px;font-weight:700;cursor:pointer;flex:1;}
+.app-modal-btn-primary{background:var(--blue);color:#F2F7F6;}
+@media (prefers-color-scheme: dark){ .app-modal-btn-primary{color:#0F1A1D;} }
+.app-modal-btn-secondary{background:transparent;color:var(--text-secondary);border-color:var(--border);}
+
+/* ---- Popup tagihan melayang ---- */
+.ptl-overlay{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;z-index:180;padding:20px;}
+.ptl-overlay[hidden]{display:none;}
+.ptl-card{position:relative;background:var(--surface);border-radius:20px;padding:28px 22px 22px;width:100%;max-width:320px;text-align:center;box-shadow:var(--shadow-pop);}
+.ptl-corner{position:absolute;top:-12px;right:-12px;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;}
+@media (prefers-color-scheme: dark){ .ptl-corner{color:#1A0B09;} }
+.ptl-corner.ptl-close{background:var(--text-secondary);cursor:pointer;font-size:20px;}
+.ptl-label{font-size:15px;color:var(--text-secondary);margin:0;}
+.ptl-value{font-size:32px;font-weight:800;color:var(--blue-strong);margin:6px 0 2px;line-height:1.2;}
+.ptl-sub{font-size:15px;color:var(--text-muted);margin:0 0 18px;}
+.ptl-btn{width:100%;min-height:52px;background:var(--blue);color:#F2F7F6;border:none;border-radius:var(--r-ctl);padding:12px;font-size:16px;font-weight:700;cursor:pointer;}
+@media (prefers-color-scheme: dark){ .ptl-btn{color:#0F1A1D;} }
+
+/* ---- Layar sangat sempit ---- */
+@media (max-width:340px){
+  .menu-grid{grid-template-columns:1fr;}
+  .two-col-form{grid-template-columns:1fr;}
+}
+
+/* ---- Hormati pengaturan "kurangi gerakan" ---- */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important;}
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ===== SPLASH SCREEN ===== -->
+  <div id="view-splash" class="view active">
+    <div class="splash-screen">
+      <img src="icons/splash.png" alt="SeRT Pondok Sepang Indah" class="splash-logo" />
+    </div>
+  </div>
+
+  <!-- ===== MASUK ===== -->
+  <div id="view-login" class="view">
+    <div class="login-box">
+      <div class="brand">
+        <span class="brand-icon"><i data-icon="home"></i></span>
+        <h1>SeRT &middot; Pondok Sepang Indah</h1>
+      </div>
+      <div class="header-divider"></div>
+      <p class="muted">Masuk untuk mengakses layanan warga</p>
+
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="nama@email.com" />
+
+      <label>Kata sandi</label>
+      <input type="password" id="login-password" placeholder="Minimal 6 karakter" />
+
+      <p id="login-error" class="error-text"></p>
+
+      <button class="btn btn-primary" id="btn-login">Masuk</button>
+      <p class="switch-text">Belum punya akun? <a href="#" id="link-to-register">Daftar di sini</a></p>
+    </div>
+  </div>
+
+  <!-- ===== DAFTAR ===== -->
+  <div id="view-register" class="view">
+    <div class="login-box">
+      <div class="brand">
+        <span class="brand-icon"><i data-icon="home"></i></span>
+        <h1>SeRT &middot; Pondok Sepang Indah</h1>
+      </div>
+      <div class="header-divider"></div>
+      <p class="muted">Buat akun baru untuk mendaftar sebagai warga</p>
+
+      <label>Nama lengkap</label>
+      <input type="text" id="register-nama" placeholder="Nama sesuai KTP" />
+
+      <div class="two-col-form">
+        <div>
+          <label>Blok</label>
+          <select id="register-blok"></select>
+        </div>
+        <div>
+          <label>No. rumah</label>
+          <input type="number" id="register-no" min="1" max="100" placeholder="1-100" />
+        </div>
+      </div>
+
+      <div class="two-col-form">
+        <div>
+          <label>RT</label>
+          <select id="register-rt"></select>
+        </div>
+        <div>
+          <label>RW</label>
+          <input type="text" id="register-rw" value="001" readonly />
+        </div>
+      </div>
+
+      <label>No. HP</label>
+      <input type="text" id="register-hp" placeholder="08xxxxxxxxxx" />
+
+      <label>Email</label>
+      <input type="email" id="register-email" placeholder="nama@email.com" />
+
+      <label>Kata sandi</label>
+      <input type="password" id="register-password" placeholder="Minimal 6 karakter" />
+
+      <p id="register-error" class="error-text"></p>
+
+      <button class="btn btn-primary" id="btn-register">Daftar</button>
+      <button type="button" class="btn btn-secondary" id="btn-install-app" hidden>📲 Instal aplikasi ke layar utama</button>
+      <p class="switch-text">Sudah punya akun? <a href="#" id="link-to-login">Masuk di sini</a></p>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD WARGA ===== -->
+  <div id="view-dashboard" class="view">
+    <div class="app-shell">
+      <div class="topbar">
+        <div class="brand-mini">
+          <span class="brand-icon-sm"><i data-icon="home"></i></span>
+          <span>SeRT &middot; Pondok Sepang Indah</span>
+        </div>
+        <button class="icon-btn" id="btn-logout" aria-label="Keluar"><i data-icon="logout"></i></button>
+      </div>
+
+      <div class="idcard">
+        <div class="idcard-shape idcard-shape-1"></div>
+        <div class="idcard-shape idcard-shape-2"></div>
+        <div class="idcard-header">
+          <span class="idcard-chip"><i data-icon="idbadge"></i></span>
+          <span class="idcard-brand">KARTU WARGA DIGITAL</span>
+        </div>
+        <div class="idcard-mid">
+          <div class="idavatar-col">
+            <div class="avatar" id="profile-avatar">--</div>
+            <button class="idprofile-link" id="btn-open-profil" aria-label="Buka profil"><i data-icon="user"></i> Profil</button>
+          </div>
+          <div class="idname-block">
+            <p class="profile-name" id="profile-name">Memuat...</p>
+            <p class="profile-block" id="profile-blok">-</p>
+            <div class="badge-row-inline">
+              <span class="badge badge-green" id="profile-rt">RT --</span>
+              <span class="badge badge-green" id="profile-rw">RW --</span>
+            </div>
+          </div>
+          <div class="idqr-col">
+            <div class="idqr" id="profile-qr-code"></div>
+            <p class="idqr-label">Scan profil</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-label">Informasi warga</p>
+      <div class="banner-wrap" id="banner-wrap" hidden>
+        <div class="banner-track" id="banner-track"></div>
+      </div>
+
+      <p class="section-label">Menu utama</p>
+
+      <div class="menu-grid">
+        <button class="menu-tile menu-tile-badge" data-view="tagihan"><span class="menu-icon menu-icon-blue"><i data-icon="receipt"></i></span><span>Tagihan bulanan</span><span class="tile-badge" id="badge-tagihan" hidden>0</span></button>
+        <button class="menu-tile menu-tile-badge" data-view="informasi"><span class="menu-icon menu-icon-green"><i data-icon="info"></i></span><span>Informasi</span><span class="tile-badge" id="badge-informasi" hidden>0</span></button>
+        <button class="menu-tile" data-view="surat"><span class="menu-icon menu-icon-green"><i data-icon="file"></i></span><span>Buat surat</span></button>
+        <button class="menu-tile" data-view="lapor"><span class="menu-icon menu-icon-blue"><i data-icon="alert"></i></span><span>Lapor</span></button>
+        <button class="menu-tile" data-view="cctv"><span class="menu-icon menu-icon-blue"><i data-icon="video"></i></span><span>CCTV</span></button>
+        <button class="menu-tile" data-view="kontak"><span class="menu-icon menu-icon-green"><i data-icon="phone"></i></span><span>Kontak darurat</span></button>
+        <button class="menu-tile" data-view="kas"><span class="menu-icon menu-icon-green"><i data-icon="wallet"></i></span><span>Kas warga</span></button>
+        <button class="menu-tile" data-view="pengeluaran"><span class="menu-icon menu-icon-blue"><i data-icon="report"></i></span><span>Rincian pengeluaran</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAGIHAN BULANAN ===== -->
+  <div id="view-tagihan" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Tagihan bulanan</span></div>
+      <div class="hero-card hero-blue">
+        <p class="hero-label">Tagihan bulan ini</p>
+        <p class="hero-value" id="tagihan-total">Rp 0</p>
+        <p class="hero-sublabel">Detail</p>
+        <div class="detail-list" id="tagihan-detail"></div>
+        <div class="hero-footer">
+          <span class="hero-sublabel" id="tagihan-jatuhtempo">Jatuh tempo -</span>
+          <button class="btn-chip" id="btn-bayar-tagihan">Bayar</button>
+        </div>
+      </div>
+      <p class="section-label">Riwayat tagihan</p>
+      <div class="list" id="tagihan-riwayat"></div>
+
+      <p class="section-label" style="margin-top:20px;">Riwayat pembayaran</p>
+      <div class="two-col-form">
+        <div>
+          <label class="small-label">Dari</label>
+          <input type="date" id="riwayat-dari" />
+        </div>
+        <div>
+          <label class="small-label">Sampai</label>
+          <input type="date" id="riwayat-sampai" />
+        </div>
+      </div>
+      <p class="hint-text">Rentang filter maksimal 30 hari. Bawaan menampilkan 7 hari terakhir.</p>
+      <p id="riwayat-pembayaran-error" class="error-text"></p>
+      <button class="btn btn-secondary" id="btn-terapkan-filter">Terapkan filter</button>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="riwayat-table">
+          <thead><tr><th>Tgl</th><th>Nominal</th><th>Status</th></tr></thead>
+          <tbody id="riwayat-pembayaran-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BAYAR TAGIHAN (via Xendit) ===== -->
+  <div id="view-tagihan-bayar" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="tagihan"><i data-icon="back"></i></button><span>Bayar tagihan</span></div>
+
+      <div id="bayar-pilihan-box">
+        <div class="hero-card hero-blue">
+          <p class="hero-label">Jumlah yang harus dibayar</p>
+          <p class="hero-value" id="bayar-nominal">Rp 0</p>
+        </div>
+        <p id="bayar-info" class="hint-text">Tap tombol di bawah untuk membuka halaman pembayaran resmi dari Xendit (QRIS, transfer bank, atau e-wallet).</p>
+        <a href="#" id="link-buka-invoice" target="_blank" rel="noopener" class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;">Buka halaman pembayaran</a>
+        <p id="bayar-error" class="error-text"></p>
+        <button class="btn btn-secondary" id="btn-cek-status-bayar">Saya sudah bayar / Cek status</button>
+      </div>
+
+      <div id="struk-box" hidden>
+        <div class="status-box" id="status-box">
+          <p class="status-text" id="status-text">Status: -</p>
+        </div>
+        <p class="section-label">Struk pembayaran</p>
+        <div class="struk-card" id="struk-detail"></div>
+        <button class="btn btn-secondary" data-back="tagihan" style="margin-top:12px;">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INFORMASI ===== -->
+  <div id="view-informasi" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Informasi</span></div>
+      <div class="list" id="informasi-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== BUAT SURAT ===== -->
+  <div id="view-surat" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Buat surat</span></div>
+      <form id="form-surat">
+        <label>Jenis surat</label>
+        <select id="surat-jenis">
+          <option>Surat pengantar KTP</option>
+          <option>Surat keterangan domisili</option>
+          <option>Surat keterangan usaha</option>
+          <option>Surat keterangan tidak mampu</option>
+        </select>
+        <label>Keperluan</label>
+        <textarea id="surat-keperluan" placeholder="Contoh: untuk pengurusan KTP baru"></textarea>
+        <p id="surat-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Ajukan surat</button>
+      </form>
+      <p class="section-label">Riwayat pengajuan</p>
+      <div class="list" id="surat-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== LAPOR ===== -->
+  <div id="view-lapor" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Lapor</span></div>
+      <form id="form-lapor">
+        <label>Kategori</label>
+        <select id="lapor-kategori">
+          <option>Keamanan</option>
+          <option>Kebersihan</option>
+          <option>Fasilitas rusak</option>
+          <option>Gangguan lainnya</option>
+        </select>
+        <label>Lokasi</label>
+        <input type="text" id="lapor-lokasi" placeholder="Contoh: depan blok C2" />
+        <label>Deskripsi kejadian</label>
+        <textarea id="lapor-deskripsi" placeholder="Ceritakan apa yang terjadi"></textarea>
+        <p id="lapor-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Kirim laporan</button>
+      </form>
+      <p class="section-label">Laporan saya</p>
+      <div class="list" id="lapor-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== CCTV ===== -->
+  <div id="view-cctv" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>CCTV</span></div>
+      <div class="list" id="cctv-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== KONTAK DARURAT ===== -->
+  <div id="view-kontak" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Kontak darurat</span></div>
+      <div class="list" id="kontak-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== KAS WARGA ===== -->
+  <div id="view-kas" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Kas warga</span></div>
+
+      <p class="section-label">Kas Warga (bersama, untuk seluruh RT)</p>
+      <div class="hero-card hero-green">
+        <p class="hero-label">Saldo Kas Warga</p>
+        <p class="hero-value" id="kaswarga-saldo">Rp 0</p>
+      </div>
+      <p class="section-label">Transaksi Kas Warga</p>
+      <div class="list" id="kaswarga-list"></div>
+
+      <p class="section-label" style="margin-top:22px;">Iuran Warga Per-RT (RT Anda saja)</p>
+      <div class="hero-card hero-blue">
+        <p class="hero-label">Saldo Iuran Per-RT</p>
+        <p class="hero-value" id="iuranrt-saldo">Rp 0</p>
+      </div>
+      <p class="section-label">Transaksi Iuran Per-RT</p>
+      <div class="list" id="iuranrt-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== RINCIAN PENGELUARAN ===== -->
+  <div id="view-pengeluaran" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="dashboard"><i data-icon="back"></i></button><span>Rincian pengeluaran</span></div>
+
+      <p class="section-label">Pengeluaran Kas Warga (bersama)</p>
+      <div class="hero-card hero-green">
+        <p class="hero-label">Total pengeluaran Kas Warga</p>
+        <p class="hero-value" id="pengeluaran-kaswarga-total">Rp 0</p>
+      </div>
+      <div class="list" id="pengeluaran-kaswarga-list"></div>
+
+      <p class="section-label" style="margin-top:22px;">Pengeluaran Iuran Per-RT (RT Anda)</p>
+      <div class="hero-card hero-blue">
+        <p class="hero-label">Total pengeluaran Iuran Per-RT</p>
+        <p class="hero-value" id="pengeluaran-iuranrt-total">Rp 0</p>
+      </div>
+      <div class="list" id="pengeluaran-iuranrt-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== PROFIL (dipakai bersama oleh warga, admin RT, super admin) ===== -->
+  <div id="view-profil" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" id="profil-back-btn" data-back="dashboard"><i data-icon="back"></i></button><span id="profil-title">Profil</span></div>
+      <form id="form-profil-warga">
+        <label>Nama</label>
+        <input type="text" id="pw-nama" placeholder="Nama lengkap" />
+        <div class="two-col-form">
+          <div>
+            <label>Blok</label>
+            <input type="text" id="pw-blok" placeholder="Contoh: A" />
+          </div>
+          <div>
+            <label>No. rumah</label>
+            <input type="text" id="pw-no" placeholder="Contoh: 6" />
+          </div>
+        </div>
+        <div class="two-col-form">
+          <div>
+            <label>RT</label>
+            <input type="text" id="pw-rt" placeholder="Contoh: 001" readonly />
+          </div>
+          <div>
+            <label>RW</label>
+            <input type="text" id="pw-rw" placeholder="Contoh: 001" readonly />
+          </div>
+        </div>
+        <label>No. HP / WhatsApp</label>
+        <input type="text" id="pw-hp" placeholder="08xxxxxxxxxx" />
+        <label>Email</label>
+        <input type="email" id="pw-email" placeholder="nama@email.com" />
+        <p id="profil-warga-error" class="error-text"></p>
+        <p id="profil-warga-success" class="success-text"></p>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD SUPER ADMIN ===== -->
+  <div id="view-superadmin-dashboard" class="view">
+    <div class="app-shell">
+      <div class="sa-header-card">
+        <button class="icon-btn sa-header-logout" id="btn-logout-superadmin" aria-label="Keluar"><i data-icon="logout"></i></button>
+        <p class="org-title">SeRT Pondok Sepang Indah</p>
+        <p class="org-address">Jln. Gelam, Sepang, Kec. Cipocok Jaya, Kota Serang, Banten 42162</p>
+      </div>
+      <div class="header-divider" style="margin-left:0;"></div>
+
+      <p class="section-label">Menu pengelolaan</p>
+      <div class="menu-grid">
+        <button class="menu-tile" data-view="sa-tagihan"><span class="menu-icon menu-icon-blue"><i data-icon="receipt"></i></span><span>Kelola tagihan</span></button>
+        <button class="menu-tile" data-view="sa-warga-rt"><span class="menu-icon menu-icon-green"><i data-icon="users"></i></span><span>Warga Per-RT</span></button>
+        <button class="menu-tile" data-view="sa-informasi"><span class="menu-icon menu-icon-blue"><i data-icon="info"></i></span><span>Informasi warga</span></button>
+        <button class="menu-tile" data-view="sa-informasi-rt"><span class="menu-icon menu-icon-green"><i data-icon="message"></i></span><span>Informasi RT</span></button>
+        <button class="menu-tile" data-view="sa-pengeluaran"><span class="menu-icon menu-icon-blue"><i data-icon="report"></i></span><span>Pengeluaran Tagihan</span></button>
+        <button class="menu-tile" data-view="sa-kontak"><span class="menu-icon menu-icon-green"><i data-icon="phone"></i></span><span>Kontak darurat</span></button>
+        <button class="menu-tile" data-view="profil"><span class="menu-icon menu-icon-green"><i data-icon="user"></i></span><span>Profil</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: KELOLA TAGIHAN ===== -->
+  <div id="view-sa-tagihan" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Kelola tagihan</span></div>
+
+      <div class="hero-card hero-blue">
+        <p class="hero-label">Tanggal penagihan setiap bulan</p>
+        <input type="number" id="at-tanggal" min="1" max="28" style="width:80px;margin-top:6px;" />
+        <div class="hero-footer">
+          <span class="hero-sublabel">Tagihan dibuat otomatis mulai tanggal ini</span>
+          <button class="btn-chip" id="at-simpan-tanggal">Simpan</button>
+        </div>
+      </div>
+
+      <p class="section-label">Jenis tagihan (untuk semua RT)</p>
+      <div class="list" id="at-jenis-list"></div>
+
+      <form id="form-jenis-tagihan" style="margin-top:12px;">
+        <label>Nama iuran</label>
+        <input type="text" id="at-nama" placeholder="Contoh: Iuran kebersihan" />
+        <label>Jumlah (Rp)</label>
+        <input type="number" id="at-jumlah" placeholder="Contoh: 100000" />
+        <p id="at-error" class="error-text"></p>
+        <button type="submit" class="btn btn-secondary">+ Tambah jenis tagihan</button>
+      </form>
+
+      <button class="btn btn-primary" id="at-generate" style="margin-top:8px;">Buat tagihan bulan ini untuk semua warga</button>
+
+      <p class="section-label" style="margin-top:24px;">Tagihan iuran Per-RT</p>
+      <form id="form-tagihan-per-rt">
+        <label>Pilih RT</label>
+        <select id="atr-rt"></select>
+        <label>Nama iuran</label>
+        <input type="text" id="atr-nama" placeholder="Contoh: Iuran perbaikan jalan RT" />
+        <label>Jumlah (Rp)</label>
+        <input type="number" id="atr-jumlah" placeholder="Contoh: 50000" />
+        <p id="atr-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Buat tagihan untuk RT ini</button>
+      </form>
+
+      <p class="section-label" style="margin-top:20px;">Riwayat pembuatan tagihan per-RT</p>
+      <div class="list" id="atr-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: WARGA PER-RT ===== -->
+  <div id="view-sa-warga-rt" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Warga Per-RT</span></div>
+      <label>Pilih RT</label>
+      <select id="swr-rt"></select>
+      <p class="section-label" style="margin-top:14px;">Daftar warga <span id="swr-rt-label"></span></p>
+      <div class="list" id="swr-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: INFORMASI WARGA (broadcast) ===== -->
+  <div id="view-sa-informasi" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Informasi warga</span></div>
+      <form id="form-sa-informasi">
+        <label>Judul</label>
+        <input type="text" id="sai-judul" placeholder="Judul pengumuman" />
+        <label>Kategori</label>
+        <select id="sai-kategori">
+          <option>Pengumuman</option>
+          <option>Kegiatan</option>
+          <option>Kendala/Maintenance</option>
+        </select>
+        <label>Tujuan</label>
+        <select id="sai-tujuan">
+          <option value="semua">Semua warga</option>
+          <option value="rt">RT tertentu</option>
+        </select>
+        <div id="sai-rt-wrap" hidden>
+          <label>Pilih RT</label>
+          <select id="sai-rt"></select>
+        </div>
+        <label>Isi</label>
+        <textarea id="sai-isi" placeholder="Isi informasi"></textarea>
+        <p class="section-label" style="margin-top:14px;">Periode informasi (opsional)</p>
+        <div class="two-col-form">
+          <div>
+            <label class="small-label">Tayang mulai</label>
+            <input type="date" id="sai-tayang-mulai" />
+          </div>
+          <div>
+            <label class="small-label">Tayang sampai</label>
+            <input type="date" id="sai-tayang-sampai" />
+          </div>
+        </div>
+        <p class="hint-text">Kosongkan kalau ingin tampil terus. Kalau diisi, informasi otomatis hilang sendiri setelah tanggal "Tayang sampai" lewat.</p>
+        <label>Foto banner (opsional)</label>
+        <input type="file" id="sai-foto" accept="image/*" />
+        <p id="sai-foto-progress" style="font-size:12px;color:var(--text-secondary);margin:6px 0 0;"></p>
+        <p id="sai-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Publikasikan</button>
+      </form>
+      <p class="section-label">Terpublikasi</p>
+      <div class="list" id="sai-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: INFORMASI RT (kanal permintaan) ===== -->
+  <div id="view-sa-informasi-rt" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Informasi RT</span></div>
+      <label>Pilih RT</label>
+      <select id="sar-rt"></select>
+      <form id="form-sa-permintaan" style="margin-top:12px;">
+        <label>Pesan</label>
+        <textarea id="sar-pesan" placeholder="Tulis pesan ke RT ini"></textarea>
+        <p id="sar-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Kirim</button>
+      </form>
+      <p class="section-label">Riwayat</p>
+      <div class="list" id="sar-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: PENGELUARAN TAGIHAN ===== -->
+  <div id="view-sa-pengeluaran" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Pengeluaran Tagihan</span></div>
+
+      <p class="section-label">Pengeluaran Kas Warga (bersama)</p>
+      <form id="form-pengeluaran-kaswarga">
+        <label>Nominal (Rp)</label>
+        <input type="number" id="pkw-nominal" placeholder="Contoh: 500000" />
+        <label>Untuk biaya apa?</label>
+        <textarea id="pkw-pesan" placeholder="Contoh: Gaji security bulan September"></textarea>
+        <p id="pkw-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Catat pengeluaran</button>
+      </form>
+      <p class="section-label">Riwayat pengeluaran Kas Warga</p>
+      <div class="list" id="pkw-riwayat"></div>
+
+      <p class="section-label" style="margin-top:24px;">Pengeluaran Iuran Warga Per-RT</p>
+      <form id="form-pengeluaran-iuranrt">
+        <label>Pilih RT</label>
+        <select id="pir-rt"></select>
+        <label>Nominal (Rp)</label>
+        <input type="number" id="pir-nominal" placeholder="Contoh: 200000" />
+        <label>Untuk biaya apa?</label>
+        <textarea id="pir-pesan" placeholder="Contoh: Lomba 17 Agustus RT 001"></textarea>
+        <p id="pir-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Catat pengeluaran</button>
+      </form>
+      <p class="section-label">Riwayat pengeluaran Iuran Per-RT</p>
+      <div class="list" id="pir-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUPER ADMIN: KONTAK DARURAT (global, dikelola bersama) ===== -->
+  <div id="view-sa-kontak" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="superadmin-dashboard"><i data-icon="back"></i></button><span>Kontak darurat</span></div>
+      <form id="form-sa-kontak">
+        <label>Nama</label>
+        <input type="text" id="sak-nama" placeholder="Contoh: Satpam RT 001" />
+        <label>No. HP / WhatsApp</label>
+        <input type="text" id="sak-nomor" placeholder="08xxxxxxxxxx" />
+        <p id="sak-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Tambah kontak</button>
+      </form>
+      <p class="section-label">Daftar kontak</p>
+      <div class="list" id="sak-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ADMIN RT ===== -->
+  <div id="view-adminrt-dashboard" class="view">
+    <div class="app-shell">
+      <div class="topbar">
+        <div class="brand-mini">
+          <span class="brand-icon-sm"><i data-icon="shield"></i></span>
+          <span id="adminrt-header-label">Dashboard Admin RT</span>
+        </div>
+        <button class="icon-btn" id="btn-logout-adminrt" aria-label="Keluar"><i data-icon="logout"></i></button>
+      </div>
+      <div class="header-divider" style="margin:8px 0 16px;"></div>
+
+      <p class="section-label">Informasi warga (sedang tayang)</p>
+      <div class="banner-wrap" id="banner-wrap-rt" hidden>
+        <div class="banner-track" id="banner-track-rt"></div>
+      </div>
+
+      <p class="section-label">Menu pengelolaan</p>
+      <div class="menu-grid">
+        <button class="menu-tile" data-view="rt-warga-saya"><span class="menu-icon menu-icon-blue"><i data-icon="users"></i></span><span>Warga saya</span></button>
+        <button class="menu-tile" data-view="rt-informasi"><span class="menu-icon menu-icon-green"><i data-icon="info"></i></span><span>Informasi RT</span></button>
+        <button class="menu-tile menu-tile-badge" data-view="rt-surat"><span class="menu-icon menu-icon-green"><i data-icon="file"></i></span><span>ACC surat</span><span class="tile-badge" id="badge-rt-surat" hidden>0</span></button>
+        <button class="menu-tile menu-tile-badge" data-view="rt-lapor"><span class="menu-icon menu-icon-blue"><i data-icon="alert"></i></span><span>Laporan warga</span><span class="tile-badge" id="badge-rt-lapor" hidden>0</span></button>
+        <button class="menu-tile" data-view="rt-cctv"><span class="menu-icon menu-icon-blue"><i data-icon="video"></i></span><span>CCTV</span></button>
+        <button class="menu-tile" data-view="rt-kontak"><span class="menu-icon menu-icon-green"><i data-icon="phone"></i></span><span>Kontak darurat</span></button>
+        <button class="menu-tile" data-view="rt-kas"><span class="menu-icon menu-icon-green"><i data-icon="wallet"></i></span><span>Kas RT</span></button>
+        <button class="menu-tile" data-view="rt-pusat"><span class="menu-icon menu-icon-blue"><i data-icon="message"></i></span><span>Ajukan ke pusat</span></button>
+        <button class="menu-tile" data-view="profil"><span class="menu-icon menu-icon-green"><i data-icon="user"></i></span><span>Profil RT</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: WARGA SAYA ===== -->
+  <div id="view-rt-warga-saya" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span id="rt-warga-title">Warga saya</span></div>
+      <div class="list" id="rws-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: INFORMASI RT (broadcast ke warga) ===== -->
+  <div id="view-rt-informasi" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>Informasi RT</span></div>
+      <form id="form-rt-informasi">
+        <label>Judul</label>
+        <input type="text" id="rti-judul" placeholder="Judul pengumuman" />
+        <label>Kategori</label>
+        <select id="rti-kategori">
+          <option>Pengumuman</option>
+          <option>Kegiatan</option>
+        </select>
+        <label>Target</label>
+        <select id="rti-target">
+          <option value="rt">RT saya saja</option>
+          <option value="semua">Massal (semua RT)</option>
+        </select>
+        <label>Isi</label>
+        <textarea id="rti-isi" placeholder="Isi informasi"></textarea>
+        <p class="section-label" style="margin-top:14px;">Periode informasi (opsional)</p>
+        <div class="two-col-form">
+          <div>
+            <label class="small-label">Tayang mulai</label>
+            <input type="date" id="rti-tayang-mulai" />
+          </div>
+          <div>
+            <label class="small-label">Tayang sampai</label>
+            <input type="date" id="rti-tayang-sampai" />
+          </div>
+        </div>
+        <p class="hint-text">Kosongkan kalau ingin tampil terus. Kalau diisi, informasi otomatis hilang sendiri setelah tanggal "Tayang sampai" lewat.</p>
+        <label>Foto banner (opsional)</label>
+        <input type="file" id="rti-foto" accept="image/*" />
+        <p id="rti-foto-progress" style="font-size:12px;color:var(--text-secondary);margin:6px 0 0;"></p>
+        <p id="rti-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Publikasikan</button>
+      </form>
+      <p class="section-label">Terpublikasi</p>
+      <div class="list" id="rti-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: ACC SURAT ===== -->
+  <div id="view-rt-surat" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>ACC surat</span></div>
+      <p class="section-label">Menunggu diproses</p>
+      <div class="list" id="rt-surat-list"></div>
+      <p class="section-label" style="margin-top:20px;">Riwayat ACC surat</p>
+      <div class="list" id="rt-surat-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: LAPORAN WARGA ===== -->
+  <div id="view-rt-lapor" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>Laporan warga</span></div>
+      <p class="section-label">Sedang berjalan</p>
+      <div class="list" id="rt-lapor-list"></div>
+      <p class="section-label" style="margin-top:20px;">Riwayat laporan selesai</p>
+      <div class="list" id="rt-lapor-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: CCTV ===== -->
+  <div id="view-rt-cctv" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>CCTV</span></div>
+      <form id="form-rt-cctv">
+        <label>Nama lokasi CCTV</label>
+        <input type="text" id="rtc-lokasi" placeholder="Contoh: Gerbang utama" />
+        <label>Link akses CCTV</label>
+        <input type="text" id="rtc-link" placeholder="https://..." />
+        <p id="rtc-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Tambah CCTV</button>
+      </form>
+      <p class="section-label">Daftar CCTV</p>
+      <div class="list" id="rtc-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: KONTAK DARURAT ===== -->
+  <div id="view-rt-kontak" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>Kontak darurat</span></div>
+      <form id="form-rt-kontak">
+        <label>Nama</label>
+        <input type="text" id="rtk-nama" placeholder="Contoh: Satpam RT 001" />
+        <label>No. HP / WhatsApp</label>
+        <input type="text" id="rtk-nomor" placeholder="08xxxxxxxxxx" />
+        <p id="rtk-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Tambah kontak</button>
+      </form>
+      <p class="section-label">Daftar kontak</p>
+      <div class="list" id="rtk-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: KAS RT (read-only, pemasukan otomatis dari pembayaran) ===== -->
+  <div id="view-rt-kas" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>Kas RT</span></div>
+
+      <p class="section-label">Kas Warga (bersama, untuk seluruh RT)</p>
+      <div class="hero-card hero-green">
+        <p class="hero-label">Saldo Kas Warga</p>
+        <p class="hero-value" id="rt-kaswarga-saldo">Rp 0</p>
+      </div>
+      <div class="list" id="rt-kaswarga-list"></div>
+
+      <p class="section-label" style="margin-top:22px;">Iuran Warga Per-RT (RT Anda)</p>
+      <div class="hero-card hero-blue">
+        <p class="hero-label">Saldo Iuran Per-RT</p>
+        <p class="hero-value" id="rt-iuranrt-saldo">Rp 0</p>
+      </div>
+      <div class="list" id="rt-iuranrt-list"></div>
+
+      <p class="hint-text">Pemasukan tercatat otomatis begitu warga berhasil membayar. Pencatatan pengeluaran dikelola oleh Super admin lewat menu "Pengeluaran Tagihan".</p>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN RT: AJUKAN KE PUSAT ===== -->
+  <div id="view-rt-pusat" class="view">
+    <div class="app-shell">
+      <div class="page-header"><button class="back-btn" data-back="adminrt-dashboard"><i data-icon="back"></i></button><span>Ajukan ke pusat</span></div>
+      <form id="form-rt-permintaan">
+        <label>Pesan ke Super admin</label>
+        <textarea id="rtp-pesan" placeholder="Contoh: mohon dibuatkan tagihan perbaikan jalan untuk RT saya"></textarea>
+        <p id="rtp-error" class="error-text"></p>
+        <button type="submit" class="btn btn-primary">Kirim</button>
+      </form>
+      <p class="section-label">Riwayat</p>
+      <div class="list" id="rtp-riwayat"></div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL KUSTOM (pengganti alert/confirm bawaan browser) ===== -->
+  <div id="app-modal-overlay" class="app-modal-overlay" hidden>
+    <div class="app-modal-box">
+      <div class="app-modal-icon" id="app-modal-icon"><i data-icon="info"></i></div>
+      <p class="app-modal-message" id="app-modal-message"></p>
+      <div class="app-modal-actions">
+        <button class="app-modal-btn app-modal-btn-secondary" id="app-modal-cancel" hidden>Batal</button>
+        <button class="app-modal-btn app-modal-btn-primary" id="app-modal-ok">Oke</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POPUP TAGIHAN MELAYANG (muncul saat warga login jika ada tagihan belum lunas) ===== -->
+  <div id="popup-tagihan-overlay" class="ptl-overlay" hidden>
+    <div class="ptl-card">
+      <div class="ptl-corner" id="popup-tagihan-corner">5</div>
+      <p class="ptl-label">Total tagihan belum dibayar</p>
+      <p class="ptl-value" id="popup-tagihan-total">Rp 0</p>
+      <p class="ptl-sub" id="popup-tagihan-sub">0 tagihan menunggu pembayaran</p>
+      <button class="ptl-btn" id="btn-popup-bayar-sekarang">Bayar sekarang</button>
+    </div>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* =========================================================
+   1. KONFIGURASI FIREBASE
+========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDVeIIU55tsW18eAFIP5uWzpKGtC20RUh8",
+  authDomain: "sert-pondoksepangindah2.firebaseapp.com",
+  projectId: "sert-pondoksepangindah2",
+  storageBucket: "sert-pondoksepangindah2.firebasestorage.app",
+  messagingSenderId: "239962454498",
+  appId: "1:239962454498:web:169713ef331f4a1e8aa1bb",
+  measurementId: "G-TQT03Z6NLY"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const storage = firebase.storage();
+const cloudFunctions = firebase.functions();
+
+/* =========================================================
+   2. DAFTAR RT / BLOK & FUNGSI BANTU UMUM
+========================================================= */
+const DAFTAR_RT = ['001','002','003','004','005','006','007','008','009','010'];
+const DAFTAR_BLOK = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+const NAMA_BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function isiOpsiRT(selectEl, includeSemua){
+  if(!selectEl) return;
+  selectEl.innerHTML = '';
+  if(includeSemua){
+    const opt = document.createElement('option');
+    opt.value = 'semua';
+    opt.textContent = 'Semua RT';
+    selectEl.appendChild(opt);
+  }
+  DAFTAR_RT.forEach(rt => {
+    const opt = document.createElement('option');
+    opt.value = rt;
+    opt.textContent = 'RT ' + rt;
+    selectEl.appendChild(opt);
+  });
+}
+function isiOpsiBlok(selectEl){
+  if(!selectEl) return;
+  selectEl.innerHTML = '';
+  DAFTAR_BLOK.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b;
+    opt.textContent = b;
+    selectEl.appendChild(opt);
+  });
+}
+
+function formatRupiah(angka){
+  return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+}
+function labelTanggalDate(d){
+  return d.getDate() + ' ' + NAMA_BULAN_ID[d.getMonth()] + ' ' + d.getFullYear();
+}
+function labelTanggalHariIni(){
+  return labelTanggalDate(new Date());
+}
+function periodeBulanIni(){
+  const d = new Date();
+  return NAMA_BULAN_ID[d.getMonth()] + ' ' + d.getFullYear();
+}
+function nomorWhatsApp(nomor){
+  let n = (nomor || '').replace(/\D/g, '');
+  if(n.startsWith('0')) n = '62' + n.slice(1);
+  else if(!n.startsWith('62')) n = '62' + n;
+  return n;
+}
+function renderQRProfil(uid){
+  const el = document.getElementById('profile-qr-code');
+  if(!el || typeof QRCode === 'undefined') return;
+  el.innerHTML = '';
+  new QRCode(el, {
+    text: 'SERT-WARGA:' + uid,
+    width: 42,
+    height: 42,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+function urutkanBerdasarkanTanggal(docs, field){
+  return docs.slice().sort((a, b) => {
+    const ta = a.data()[field], tb = b.data()[field];
+    const ma = (ta && typeof ta.toMillis === 'function') ? ta.toMillis() : 0;
+    const mb = (tb && typeof tb.toMillis === 'function') ? tb.toMillis() : 0;
+    return mb - ma;
+  });
+}
+function tampilkanErrorMuat(elId, err){
+  console.error(err);
+  const el = document.getElementById(elId);
+  if(el) el.innerHTML = '<p class="empty-state">Gagal memuat data. Periksa aturan keamanan Firestore atau koneksi internet.</p>';
+}
+function tampilkanErrorSimpan(elId, err){
+  console.error(err);
+  const el = document.getElementById(elId);
+  if(el) el.textContent = 'Gagal menyimpan. Periksa aturan keamanan Firestore Anda.';
+}
+
+/* ---- Modal kustom bertema aplikasi (pengganti alert/confirm bawaan browser) ---- */
+function tampilkanAlert(pesan, sukses){
+  return new Promise(resolve => {
+    const overlay = document.getElementById('app-modal-overlay');
+    const icon = document.getElementById('app-modal-icon');
+    const cancelBtn = document.getElementById('app-modal-cancel');
+    const okBtn = document.getElementById('app-modal-ok');
+    document.getElementById('app-modal-message').textContent = pesan;
+    icon.className = 'app-modal-icon' + (sukses ? ' app-modal-icon-green' : '');
+    icon.innerHTML = ICONS[sukses ? 'check' : 'info'] || '';
+    cancelBtn.hidden = true;
+    overlay.hidden = false;
+    const selesai = () => {
+      overlay.hidden = true;
+      okBtn.removeEventListener('click', selesai);
+      resolve();
+    };
+    okBtn.addEventListener('click', selesai);
+  });
+}
+
+function tampilkanKonfirmasi(pesan){
+  return new Promise(resolve => {
+    const overlay = document.getElementById('app-modal-overlay');
+    const icon = document.getElementById('app-modal-icon');
+    const cancelBtn = document.getElementById('app-modal-cancel');
+    const okBtn = document.getElementById('app-modal-ok');
+    document.getElementById('app-modal-message').textContent = pesan;
+    icon.className = 'app-modal-icon';
+    icon.innerHTML = ICONS.info || '';
+    cancelBtn.hidden = false;
+    overlay.hidden = false;
+    const selesai = (hasil) => {
+      overlay.hidden = true;
+      okBtn.removeEventListener('click', okHandler);
+      cancelBtn.removeEventListener('click', cancelHandler);
+      resolve(hasil);
+    };
+    const okHandler = () => selesai(true);
+    const cancelHandler = () => selesai(false);
+    okBtn.addEventListener('click', okHandler);
+    cancelBtn.addEventListener('click', cancelHandler);
+  });
+}
+
+/* =========================================================
+   3. ICON SET SEDERHANA (inline SVG, tanpa dependency luar)
+========================================================= */
+const ICONS = {
+  home: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  logout: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
+  back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>',
+  receipt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h16v18l-3-2-3 2-3-2-3 2-3-2-1 2z"/><path d="M8 8h8M8 12h8"/></svg>',
+  info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
+  file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  video: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-4v12l-6-4"/></svg>',
+  phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2z"/></svg>',
+  wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/><path d="M18 12h.01"/><path d="M2 9h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-4"/></svg>',
+  report: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>',
+  user: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg>',
+  trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.6"/><path d="M15.5 14.3c2.7.4 4.5 2.2 4.5 5"/></svg>',
+  message: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>',
+  idbadge: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3"/><path d="M14 9h4M14 13h4"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>'
+};
+function renderIkonBaru(){
+  document.querySelectorAll('[data-icon]').forEach(el => { if(!el.innerHTML) el.innerHTML = ICONS[el.getAttribute('data-icon')] || ''; });
+}
+renderIkonBaru();
+
+/* =========================================================
+   4. NAVIGASI ANTAR HALAMAN
+========================================================= */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + name);
+  if(el) el.classList.add('active');
+}
+
+document.querySelectorAll('.menu-tile').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const view = btn.getAttribute('data-view');
+    showView(view);
+    loadDataFor(view);
+  });
+});
+
+document.querySelectorAll('[data-back]').forEach(btn => {
+  btn.addEventListener('click', () => showView(btn.getAttribute('data-back') || 'dashboard'));
+});
+
+function loadDataFor(view){
+  if(view === 'tagihan') loadTagihan();
+  if(view === 'informasi') loadInformasi();
+  if(view === 'surat') loadSurat();
+  if(view === 'lapor') loadLapor();
+  if(view === 'cctv') loadCctv();
+  if(view === 'kontak') loadKontak();
+  if(view === 'kas') loadKas();
+  if(view === 'pengeluaran') loadPengeluaran();
+  if(view === 'profil') bukaProfil();
+  if(view === 'sa-tagihan') loadSaTagihan();
+  if(view === 'sa-warga-rt') loadSaWargaRT();
+  if(view === 'sa-informasi') loadSaInformasi();
+  if(view === 'sa-informasi-rt') loadSaInformasiRT();
+  if(view === 'sa-pengeluaran') loadSaPengeluaran();
+  if(view === 'sa-kontak') loadSaKontak();
+  if(view === 'rt-warga-saya') loadRtWargaSaya();
+  if(view === 'rt-informasi') loadRtInformasi();
+  if(view === 'rt-surat') loadRtSurat();
+  if(view === 'rt-lapor') loadRtLapor();
+  if(view === 'rt-cctv') loadRtCctv();
+  if(view === 'rt-kontak') loadRtKontak();
+  if(view === 'rt-kas') loadRtKas();
+  if(view === 'rt-pusat') loadRtPusat();
+}
+
+/* =========================================================
+   5. FORM PENDAFTARAN: isi opsi Blok & RT
+========================================================= */
+isiOpsiBlok(document.getElementById('register-blok'));
+isiOpsiRT(document.getElementById('register-rt'), false);
+
+/* =========================================================
+   6. AUTENTIKASI
+========================================================= */
+document.getElementById('btn-login').addEventListener('click', () => {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errorEl = document.getElementById('login-error');
+  errorEl.textContent = '';
+  if(!email || !password){
+    errorEl.textContent = 'Isi email dan kata sandi terlebih dahulu.';
+    return;
+  }
+  auth.signInWithEmailAndPassword(email, password)
+    .catch(err => errorEl.textContent = terjemahkanErrorAuth(err));
+});
+
+document.getElementById('btn-register').addEventListener('click', () => {
+  const nama = document.getElementById('register-nama').value.trim();
+  const blok = document.getElementById('register-blok').value;
+  const noRumah = document.getElementById('register-no').value.trim();
+  const rt = document.getElementById('register-rt').value;
+  const rw = document.getElementById('register-rw').value.trim() || '001';
+  const hp = document.getElementById('register-hp').value.trim();
+  const email = document.getElementById('register-email').value.trim();
+  const password = document.getElementById('register-password').value;
+  const errorEl = document.getElementById('register-error');
+  errorEl.textContent = '';
+  if(!nama || !noRumah || !hp || !email || password.length < 6){
+    errorEl.textContent = 'Semua kolom wajib diisi dan kata sandi minimal 6 karakter.';
+    return;
+  }
+  auth.createUserWithEmailAndPassword(email, password)
+    .then(cred => {
+      return db.collection('warga').doc(cred.user.uid).set({
+        nama, blok, noRumah, rt, rw, hp,
+        contactEmail: '',
+        role: 'warga'
+      });
+    })
+    .catch(err => errorEl.textContent = terjemahkanErrorAuth(err));
+});
+
+document.getElementById('btn-logout').addEventListener('click', () => auth.signOut());
+document.getElementById('btn-logout-superadmin').addEventListener('click', () => auth.signOut());
+document.getElementById('btn-logout-adminrt').addEventListener('click', () => auth.signOut());
+
+document.getElementById('link-to-register').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('login-error').textContent = '';
+  showView('register');
+});
+document.getElementById('link-to-login').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('register-error').textContent = '';
+  showView('login');
+});
+
+function terjemahkanErrorAuth(err){
+  const map = {
+    'auth/user-not-found': 'Akun tidak ditemukan.',
+    'auth/wrong-password': 'Kata sandi salah.',
+    'auth/email-already-in-use': 'Email sudah terdaftar.',
+    'auth/invalid-email': 'Format email tidak valid.'
+  };
+  return map[err.code] || 'Terjadi kesalahan, coba lagi.';
+}
+
+let currentProfileData = {};
+let currentRole = 'warga';
+
+/* ---- Splash screen: tampil minimal 4 detik sebelum pindah ke view lain ---- */
+let splashSelesai = false;
+let splashPendingView = null;
+let splashPendingAksi = null;
+
+function tampilkanSetelahSplash(viewName, aksi){
+  splashPendingView = viewName;
+  splashPendingAksi = aksi || null;
+  if(splashSelesai) terapkanViewSetelahSplash();
+}
+function terapkanViewSetelahSplash(){
+  if(splashPendingView){
+    showView(splashPendingView);
+    if(splashPendingAksi) splashPendingAksi();
+    splashPendingView = null;
+    splashPendingAksi = null;
+  }
+}
+setTimeout(() => {
+  splashSelesai = true;
+  terapkanViewSetelahSplash();
+}, 3000);
+
+auth.onAuthStateChanged(user => {
+  if(user){
+    db.collection('warga').doc(user.uid).get().then(doc => {
+      const data = doc.exists ? doc.data() : { nama: 'Warga', blok: '-', rt: '-', rw: '-', role: 'warga' };
+      currentProfileData = data;
+      currentRole = data.role || 'warga';
+      if(currentRole === 'super_admin'){
+        tampilkanSetelahSplash('superadmin-dashboard');
+      } else if(currentRole === 'admin_rt'){
+        document.getElementById('adminrt-header-label').textContent = 'Dashboard Admin RT ' + (data.rt || '');
+        tampilkanSetelahSplash('adminrt-dashboard', () => {
+          loadAdminRTBadges();
+          loadBannerInformasiRT();
+        });
+      } else {
+        tampilkanSetelahSplash('dashboard', () => {
+          renderProfileHeader(data);
+          loadBannerInformasi();
+          loadInformasiBadge();
+          loadTagihanBadge();
+          cekPopupTagihanBelumLunas();
+        });
+      }
+    }).catch(err => {
+      console.error(err);
+      tampilkanAlert('Gagal memuat data profil. Periksa aturan keamanan Firestore Anda.');
+    });
+  } else {
+    tampilkanSetelahSplash('login');
+  }
+});
+
+/* =========================================================
+   7. PROFIL (dipakai bersama oleh warga, admin RT, dan super admin)
+========================================================= */
+function renderProfileHeader(data){
+  document.getElementById('profile-name').textContent = data.nama || 'Warga';
+  document.getElementById('profile-blok').textContent = 'Blok ' + (data.blok || '-') + ' No.' + (data.noRumah || '-');
+  document.getElementById('profile-rt').textContent = 'RT ' + (data.rt || '-');
+  document.getElementById('profile-rw').textContent = 'RW ' + (data.rw || '-');
+  const initials = (data.nama || 'W A').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  document.getElementById('profile-avatar').textContent = initials;
+  renderQRProfil(auth.currentUser.uid);
+}
+
+function bukaProfil(){
+  const titleEl = document.getElementById('profil-title');
+  const backBtn = document.getElementById('profil-back-btn');
+  if(currentRole === 'super_admin'){
+    titleEl.textContent = 'Profil Super admin';
+    backBtn.setAttribute('data-back', 'superadmin-dashboard');
+  } else if(currentRole === 'admin_rt'){
+    titleEl.textContent = 'Profil RT';
+    backBtn.setAttribute('data-back', 'adminrt-dashboard');
+  } else {
+    titleEl.textContent = 'Profil';
+    backBtn.setAttribute('data-back', 'dashboard');
+  }
+  loadProfilWarga();
+}
+
+document.getElementById('btn-open-profil').addEventListener('click', () => {
+  showView('profil');
+  bukaProfil();
+});
+
+function loadProfilWarga(){
+  const data = currentProfileData || {};
+  document.getElementById('pw-nama').value = data.nama || '';
+  document.getElementById('pw-blok').value = data.blok || '';
+  document.getElementById('pw-no').value = data.noRumah || '';
+  document.getElementById('pw-rt').value = data.rt || '';
+  document.getElementById('pw-rw').value = data.rw || '';
+  document.getElementById('pw-hp').value = data.hp || '';
+  document.getElementById('pw-email').value = data.contactEmail || auth.currentUser.email || '';
+}
+
+document.getElementById('form-profil-warga').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = document.getElementById('pw-nama').value.trim();
+  const errorEl = document.getElementById('profil-warga-error');
+  if(!nama){
+    errorEl.textContent = 'Nama wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  const payload = {
+    nama,
+    blok: document.getElementById('pw-blok').value.trim(),
+    noRumah: document.getElementById('pw-no').value.trim(),
+    hp: document.getElementById('pw-hp').value.trim(),
+    contactEmail: document.getElementById('pw-email').value.trim()
+  };
+  db.collection('warga').doc(auth.currentUser.uid).set(payload, { merge: true }).then(() => {
+    currentProfileData = Object.assign({}, currentProfileData, payload);
+    if(currentRole === 'warga') renderProfileHeader(currentProfileData);
+    const successEl = document.getElementById('profil-warga-success');
+    successEl.textContent = 'Berhasil tersimpan!';
+    setTimeout(() => { successEl.textContent = ''; }, 2500);
+  }).catch(err => tampilkanErrorSimpan('profil-warga-error', err));
+});
+
+/* =========================================================
+   8. BANNER INFORMASI WARGA (carousel otomatis)
+========================================================= */
+let bannerInterval = null;
+let bannerIndex = 0;
+
+function periodeInformasiAktif(d){
+  if(!d.tayangMulai && !d.tayangSampai) return true;
+  const hariIni = new Date();
+  hariIni.setHours(0, 0, 0, 0);
+  if(d.tayangMulai){
+    const mulai = new Date(d.tayangMulai);
+    mulai.setHours(0, 0, 0, 0);
+    if(hariIni < mulai) return false;
+  }
+  if(d.tayangSampai){
+    const sampai = new Date(d.tayangSampai);
+    sampai.setHours(23, 59, 59, 999);
+    if(hariIni > sampai) return false;
+  }
+  return true;
+}
+
+function informasiRelevanUntukSaya(d){
+  if(!periodeInformasiAktif(d)) return false;
+  if(d.tujuan === 'rt') return d.rtTarget === currentProfileData.rt;
+  return true;
+}
+
+function loadBannerInformasi(){
+  renderBannerCarousel('banner-wrap', 'banner-track');
+}
+function loadBannerInformasiRT(){
+  renderBannerCarousel('banner-wrap-rt', 'banner-track-rt');
+}
+
+function renderBannerCarousel(wrapId, trackId){
+  db.collection('informasi').orderBy('tanggal', 'desc').limit(50).get().then(snap => {
+    const relevanBerfoto = snap.docs.map(d => d.data()).filter(d => d.gambarUrl && informasiRelevanUntukSaya(d));
+
+    // Batasi maksimal 1 slide aktif per admin_rt (dan 1 untuk super admin), supaya adil untuk semua RT
+    const sudahAdaSumber = new Set();
+    const dataBerfoto = [];
+    relevanBerfoto.forEach(d => {
+      const sumber = d.dariRole === 'admin_rt' ? ('rt-' + d.dariRT) : 'pusat';
+      if(sudahAdaSumber.has(sumber)) return;
+      if(dataBerfoto.length >= 5) return;
+      sudahAdaSumber.add(sumber);
+      dataBerfoto.push(d);
+    });
+
+    const wrap = document.getElementById(wrapId);
+    const track = document.getElementById(trackId);
+    if(!wrap || !track) return;
+    clearInterval(bannerInterval);
+    bannerIndex = 0;
+    wrap.hidden = false;
+    if(dataBerfoto.length === 0){
+      track.innerHTML = '<div class="banner-slide banner-slide-empty"><p class="empty-state" style="padding:0;">Belum ada informasi/iklan dari RT.</p></div>';
+      track.style.transform = 'translateX(0%)';
+      return;
+    }
+    track.innerHTML = dataBerfoto.map(d => `
+      <div class="banner-slide">
+        <img class="banner-photo" src="${d.gambarUrl}" alt="${d.judul}" />
+        <p class="banner-caption">${d.judul}</p>
+      </div>`).join('');
+    track.style.transform = 'translateX(0%)';
+    if(dataBerfoto.length > 1){
+      bannerInterval = setInterval(() => {
+        bannerIndex = (bannerIndex + 1) % dataBerfoto.length;
+        track.style.transform = `translateX(-${bannerIndex * 100}%)`;
+      }, 5000);
+    }
+  }).catch(err => console.error(err));
+}
+
+/* =========================================================
+   9. TAGIHAN BULANAN (warga)
+========================================================= */
+function loadTagihan(){
+  const uid = auth.currentUser.uid;
+  db.collection('tagihan').where('uid', '==', uid).get()
+    .then(snap => {
+      const riwayatEl = document.getElementById('tagihan-riwayat');
+      riwayatEl.innerHTML = '';
+      if(snap.empty){
+        riwayatEl.innerHTML = '<p class="empty-state">Belum ada data tagihan.</p>';
+        tagihanTerpilihDoc = null;
+        tampilkanTagihanTerpilih({ total: 0, jatuhTempo: '-', rincian: [] });
+        return;
+      }
+      const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+      tagihanTerpilihDoc = docs.find(d => d.data().status !== 'Lunas') || docs[0];
+      tampilkanTagihanTerpilih(tagihanTerpilihDoc.data());
+      docs.forEach(d => {
+        const t = d.data();
+        const bisaPilih = t.status !== 'Lunas';
+        riwayatEl.innerHTML += `
+          <div class="list-item">
+            <div><p class="title">${t.periode}</p><p class="subtitle">${formatRupiah(t.total)}</p></div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pill ${t.status === 'Lunas' ? 'pill-green' : 'pill-red'}">${t.status}</span>
+              ${bisaPilih ? `<button class="chip-btn chip-btn-blue" data-pilih-tagihan="${d.id}">Pilih</button>` : ''}
+            </div>
+          </div>`;
+      });
+      document.querySelectorAll('[data-pilih-tagihan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dipilih = docs.find(x => x.id === btn.getAttribute('data-pilih-tagihan'));
+          if(dipilih){
+            tagihanTerpilihDoc = dipilih;
+            tampilkanTagihanTerpilih(dipilih.data());
+            document.querySelector('#view-tagihan .app-shell').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      });
+    })
+    .catch(err => tampilkanErrorMuat('tagihan-riwayat', err));
+  loadRiwayatPembayaran();
+  loadTagihanBadge();
+}
+
+function loadTagihanBadge(){
+  db.collection('tagihan').where('uid', '==', auth.currentUser.uid).get().then(snap => {
+    const belumLunas = snap.docs.filter(d => d.data().status !== 'Lunas').length;
+    setBadge('badge-tagihan', belumLunas);
+  }).catch(err => console.error(err));
+}
+
+/* =========================================================
+   9a. POPUP TAGIHAN MELAYANG (muncul sekali saat login jika ada tagihan belum lunas)
+========================================================= */
+function cekPopupTagihanBelumLunas(){
+  db.collection('tagihan').where('uid', '==', auth.currentUser.uid).get().then(snap => {
+    const belumLunas = snap.docs.map(d => d.data()).filter(t => t.status !== 'Lunas');
+    if(belumLunas.length === 0) return;
+    const total = belumLunas.reduce((sum, t) => sum + Number(t.total || 0), 0);
+    tampilkanPopupTagihan(total, belumLunas.length);
+  }).catch(err => console.error(err));
+}
+
+function tampilkanPopupTagihan(total, jumlahTagihan){
+  const overlay = document.getElementById('popup-tagihan-overlay');
+  const corner = document.getElementById('popup-tagihan-corner');
+  document.getElementById('popup-tagihan-total').textContent = formatRupiah(total);
+  document.getElementById('popup-tagihan-sub').textContent = jumlahTagihan + ' tagihan menunggu pembayaran';
+  corner.textContent = '5';
+  corner.classList.remove('ptl-close');
+  overlay.hidden = false;
+
+  let sisa = 5;
+  const timer = setInterval(() => {
+    sisa -= 1;
+    if(sisa > 0){
+      corner.textContent = sisa;
+    } else {
+      clearInterval(timer);
+      corner.textContent = '\u2715';
+      corner.classList.add('ptl-close');
+      corner.addEventListener('click', () => { overlay.hidden = true; }, { once: true });
+    }
+  }, 1000);
+}
+
+document.getElementById('btn-popup-bayar-sekarang').addEventListener('click', () => {
+  document.getElementById('popup-tagihan-overlay').hidden = true;
+  showView('tagihan');
+  loadDataFor('tagihan');
+});
+
+function tampilkanTagihanTerpilih(t){
+  document.getElementById('tagihan-total').textContent = formatRupiah(t.total);
+  document.getElementById('tagihan-jatuhtempo').textContent = 'Jatuh tempo ' + (t.jatuhTempo || '-');
+  const detailEl = document.getElementById('tagihan-detail');
+  detailEl.innerHTML = '';
+  (t.rincian || []).forEach(item => {
+    detailEl.innerHTML += `<div class="detail-row"><span>${item.nama}</span><span>${formatRupiah(item.jumlah)}</span></div>`;
+  });
+}
+
+/* =========================================================
+   9a. BAYAR TAGIHAN VIA XENDIT (Model A: tanpa saldo tersimpan)
+========================================================= */
+let currentPembayaranId = null;
+let tagihanTerpilihDoc = null;
+
+document.getElementById('btn-bayar-tagihan').addEventListener('click', bukaBayarTagihan);
+
+function bukaBayarTagihan(){
+  const errorEl = document.getElementById('bayar-error');
+  errorEl.textContent = '';
+  currentPembayaranId = null;
+  document.getElementById('bayar-pilihan-box').hidden = false;
+  document.getElementById('struk-box').hidden = true;
+  const linkInvoice = document.getElementById('link-buka-invoice');
+  linkInvoice.setAttribute('href', '#');
+  linkInvoice.classList.add('btn-disabled');
+  showView('tagihan-bayar');
+
+  if(!tagihanTerpilihDoc){
+    errorEl.textContent = 'Tidak ada tagihan yang perlu dibayar.';
+    document.getElementById('bayar-nominal').textContent = formatRupiah(0);
+    return;
+  }
+  if(tagihanTerpilihDoc.data().status === 'Lunas'){
+    errorEl.textContent = 'Tagihan yang dipilih sudah lunas.';
+    document.getElementById('bayar-nominal').textContent = formatRupiah(tagihanTerpilihDoc.data().total);
+    return;
+  }
+
+  document.getElementById('bayar-nominal').textContent = formatRupiah(tagihanTerpilihDoc.data().total);
+
+  const buatInvoice = cloudFunctions.httpsCallable('buatTagihanXendit');
+  buatInvoice({ tagihanId: tagihanTerpilihDoc.id }).then(result => {
+    const data = result.data || {};
+    currentPembayaranId = data.pembayaranId;
+    if(data.invoiceUrl){
+      linkInvoice.setAttribute('href', data.invoiceUrl);
+      linkInvoice.classList.remove('btn-disabled');
+    }
+  }).catch(err => {
+    console.error(err);
+    errorEl.textContent = 'Pembayaran online belum tersedia. Cloud Function/Xendit belum aktif — hubungi admin.';
+  });
+}
+
+document.getElementById('btn-cek-status-bayar').addEventListener('click', () => {
+  const errorEl = document.getElementById('bayar-error');
+  if(!currentPembayaranId){
+    errorEl.textContent = 'Belum ada pembayaran yang dibuat. Coba buka ulang halaman ini.';
+    return;
+  }
+  errorEl.textContent = 'Memeriksa status...';
+  db.collection('pembayaran').doc(currentPembayaranId).get().then(doc => {
+    if(!doc.exists){
+      errorEl.textContent = 'Data pembayaran tidak ditemukan.';
+      return;
+    }
+    const d = doc.data();
+    if(d.status === 'Berhasil'){
+      errorEl.textContent = '';
+      tampilkanStrukPembayaran(d);
+    } else if(d.status === 'Gagal'){
+      errorEl.textContent = 'Pembayaran gagal. Silakan ulangi lewat tombol "Buka halaman pembayaran".';
+    } else {
+      errorEl.textContent = 'Pembayaran masih menunggu konfirmasi. Coba cek lagi sebentar setelah membayar.';
+    }
+  }).catch(err => tampilkanErrorSimpan('bayar-error', err));
+});
+
+function tampilkanStrukPembayaran(d){
+  document.getElementById('bayar-pilihan-box').hidden = true;
+  const strukBox = document.getElementById('struk-box');
+  strukBox.hidden = false;
+  const statusBox = document.getElementById('status-box');
+  statusBox.className = 'status-box ' + (d.status === 'Berhasil' ? 'status-box-green' : 'status-box-red');
+  document.getElementById('status-text').textContent = 'Status: ' + d.status;
+  const tgl = (d.tanggal && typeof d.tanggal.toDate === 'function') ? d.tanggal.toDate() : new Date();
+  document.getElementById('struk-detail').innerHTML = `
+    <div class="struk-row"><span>Tanggal</span><span>${labelTanggalDate(tgl)}</span></div>
+    <div class="struk-row"><span>Jenis pembayaran</span><span>Tagihan bulanan</span></div>
+    <div class="struk-row"><span>Metode</span><span>${d.metode || '-'}</span></div>
+    <div class="struk-row"><span>Nominal</span><span>${formatRupiah(d.nominal)}</span></div>
+    <div class="struk-row"><span>Status</span><span class="pill-sm ${d.status === 'Berhasil' ? 'pill-sm-green' : 'pill-sm-red'}">${d.status}</span></div>
+  `;
+}
+
+/* =========================================================
+   9b. RIWAYAT PEMBAYARAN (filter tanggal, maksimal 30 hari)
+========================================================= */
+function loadRiwayatPembayaran(){
+  const dariInput = document.getElementById('riwayat-dari');
+  const sampaiInput = document.getElementById('riwayat-sampai');
+  if(!dariInput.value || !sampaiInput.value){
+    const hariIni = new Date();
+    const tujuhHariLalu = new Date();
+    tujuhHariLalu.setDate(hariIni.getDate() - 6);
+    dariInput.value = tujuhHariLalu.toISOString().slice(0, 10);
+    sampaiInput.value = hariIni.toISOString().slice(0, 10);
+  }
+  terapkanFilterRiwayatPembayaran();
+}
+
+function terapkanFilterRiwayatPembayaran(){
+  const errorEl = document.getElementById('riwayat-pembayaran-error');
+  const body = document.getElementById('riwayat-pembayaran-body');
+  const dariVal = document.getElementById('riwayat-dari').value;
+  const sampaiVal = document.getElementById('riwayat-sampai').value;
+  if(!dariVal || !sampaiVal){
+    errorEl.textContent = 'Isi kedua tanggal terlebih dahulu.';
+    return;
+  }
+  const dari = new Date(dariVal);
+  const sampai = new Date(sampaiVal);
+  sampai.setHours(23, 59, 59, 999);
+  if(dari > sampai){
+    errorEl.textContent = 'Tanggal "Dari" tidak boleh setelah "Sampai".';
+    return;
+  }
+  const selisihHari = Math.round((sampai - dari) / 86400000);
+  if(selisihHari > 30){
+    errorEl.textContent = 'Rentang filter maksimal 30 hari.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('pembayaran').where('uid', '==', auth.currentUser.uid).get().then(snap => {
+    body.innerHTML = '';
+    const docsFiltered = snap.docs.filter(doc => {
+      const t = doc.data().tanggal;
+      if(!t || typeof t.toDate !== 'function') return false;
+      const tgl = t.toDate();
+      return tgl >= dari && tgl <= sampai;
+    });
+    if(docsFiltered.length === 0){
+      body.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Tidak ada riwayat pada rentang ini.</td></tr>';
+      return;
+    }
+    urutkanBerdasarkanTanggal(docsFiltered, 'tanggal').forEach(doc => {
+      const d = doc.data();
+      const tgl = d.tanggal.toDate();
+      const pillClass = d.status === 'Berhasil' ? 'pill-sm-green' : (d.status === 'Pending' ? 'pill-sm-amber' : 'pill-sm-red');
+      body.innerHTML += `<tr><td>${labelTanggalDate(tgl)}</td><td>${formatRupiah(d.nominal)}</td><td><span class="pill-sm ${pillClass}">${d.status}</span></td></tr>`;
+    });
+  }).catch(err => {
+    console.error(err);
+    body.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:16px;">Gagal memuat riwayat.</td></tr>';
+  });
+}
+
+document.getElementById('btn-terapkan-filter').addEventListener('click', terapkanFilterRiwayatPembayaran);
+
+/* =========================================================
+   10. INFORMASI (warga)
+========================================================= */
+function loadInformasi(){
+  db.collection('informasi').orderBy('tanggal', 'desc').get().then(snap => {
+    const el = document.getElementById('informasi-list');
+    el.innerHTML = '';
+    const relevan = snap.docs.map(d => d.data()).filter(informasiRelevanUntukSaya);
+    if(relevan.length === 0){
+      el.innerHTML = '<p class="empty-state">Belum ada informasi.</p>';
+    } else {
+      relevan.forEach(d => {
+        el.innerHTML += `
+          <div class="list-item" style="flex-direction:column;align-items:flex-start;">
+            <span class="pill pill-green">${d.kategori || 'Info'}</span>
+            <p class="title" style="margin-top:8px;">${d.judul}</p>
+            <p class="subtitle">${d.isi}</p>
+          </div>`;
+      });
+    }
+  }).catch(err => tampilkanErrorMuat('informasi-list', err));
+
+  // Tandai sudah dibaca supaya badge notifikasi hilang
+  const waktuBaca = firebase.firestore.FieldValue.serverTimestamp();
+  db.collection('warga').doc(auth.currentUser.uid).set({ terakhirBacaInformasi: waktuBaca }, { merge: true })
+    .then(() => { currentProfileData.terakhirBacaInformasi = { toMillis: () => Date.now() }; })
+    .catch(err => console.error(err));
+  setBadge('badge-informasi', 0);
+}
+
+function loadInformasiBadge(){
+  const terakhirBaca = currentProfileData.terakhirBacaInformasi;
+  const batasWaktu = (terakhirBaca && typeof terakhirBaca.toMillis === 'function') ? terakhirBaca.toMillis() : 0;
+  db.collection('informasi').orderBy('tanggal', 'desc').limit(100).get().then(snap => {
+    const belumDibaca = snap.docs.filter(doc => {
+      const d = doc.data();
+      if(!informasiRelevanUntukSaya(d)) return false;
+      const waktu = (d.tanggal && typeof d.tanggal.toMillis === 'function') ? d.tanggal.toMillis() : 0;
+      return waktu > batasWaktu;
+    });
+    setBadge('badge-informasi', belumDibaca.length);
+  }).catch(err => console.error(err));
+}
+
+/* =========================================================
+   11. BUAT SURAT (warga)
+========================================================= */
+document.getElementById('form-surat').addEventListener('submit', e => {
+  e.preventDefault();
+  const jenis = document.getElementById('surat-jenis').value;
+  const keperluan = document.getElementById('surat-keperluan').value.trim();
+  const errorEl = document.getElementById('surat-error');
+  if(!keperluan){
+    errorEl.textContent = 'Isi keperluan surat terlebih dahulu.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('surat').add({
+    uid: auth.currentUser.uid,
+    namaWarga: currentProfileData.nama || 'Warga',
+    rt: currentProfileData.rt || '',
+    jenis, keperluan,
+    status: 'Diajukan',
+    dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    document.getElementById('surat-keperluan').value = '';
+    loadSurat();
+  }).catch(err => tampilkanErrorSimpan('surat-error', err));
+});
+
+function loadSurat(){
+  const uid = auth.currentUser.uid;
+  db.collection('surat').where('uid', '==', uid).get().then(snap => {
+    const el = document.getElementById('surat-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada pengajuan surat.</p>';
+      return;
+    }
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+    docs.forEach(doc => {
+      const d = doc.data();
+      const pillClass = d.status === 'Disetujui' ? 'pill-green' : 'pill-red';
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.jenis}</p><p class="subtitle">${d.keperluan}</p></div>
+          <span class="pill ${pillClass}">${d.status}</span>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('surat-list', err));
+}
+
+/* =========================================================
+   12. LAPOR (warga)
+========================================================= */
+document.getElementById('form-lapor').addEventListener('submit', e => {
+  e.preventDefault();
+  const kategori = document.getElementById('lapor-kategori').value;
+  const lokasi = document.getElementById('lapor-lokasi').value.trim();
+  const deskripsi = document.getElementById('lapor-deskripsi').value.trim();
+  const errorEl = document.getElementById('lapor-error');
+  if(!lokasi || !deskripsi){
+    errorEl.textContent = 'Lokasi dan deskripsi wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('laporan').add({
+    uid: auth.currentUser.uid,
+    namaWarga: currentProfileData.nama || 'Warga',
+    rt: currentProfileData.rt || '',
+    kategori, lokasi, deskripsi,
+    status: 'Diterima',
+    dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    document.getElementById('lapor-lokasi').value = '';
+    document.getElementById('lapor-deskripsi').value = '';
+    loadLapor();
+  }).catch(err => tampilkanErrorSimpan('lapor-error', err));
+});
+
+function loadLapor(){
+  const uid = auth.currentUser.uid;
+  db.collection('laporan').where('uid', '==', uid).get().then(snap => {
+    const el = document.getElementById('lapor-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada laporan yang dikirim.</p>';
+      return;
+    }
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+    docs.forEach(doc => {
+      const d = doc.data();
+      const pillClass = d.status === 'Selesai' ? 'pill-green' : 'pill-red';
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.kategori} &middot; ${d.lokasi}</p><p class="subtitle">${d.deskripsi}</p></div>
+          <span class="pill ${pillClass}">${d.status}</span>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('lapor-list', err));
+}
+
+/* =========================================================
+   13. CCTV (warga, baca saja - global)
+========================================================= */
+function loadCctv(){
+  db.collection('cctv').get().then(snap => {
+    const el = document.getElementById('cctv-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada data CCTV.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div class="left-row">
+            <span class="icon-circle icon-circle-blue">${ICONS.video}</span>
+            <p class="title">${d.lokasi}</p>
+          </div>
+          <a href="${d.link}" target="_blank" rel="noopener" class="pill pill-green" style="text-decoration:none;">Buka</a>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('cctv-list', err));
+}
+
+/* =========================================================
+   14. KONTAK DARURAT (warga, baca saja - global, langsung ke WhatsApp)
+========================================================= */
+function loadKontak(){
+  db.collection('kontakDarurat').get().then(snap => {
+    const el = document.getElementById('kontak-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada kontak darurat.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.nama}</p><p class="subtitle">${d.nomor}</p></div>
+          <a href="https://wa.me/${nomorWhatsApp(d.nomor)}" target="_blank" rel="noopener" class="btn-hubungi">${ICONS.phone} Hubungi</a>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('kontak-list', err));
+}
+
+/* =========================================================
+   15. KAS WARGA (baca saja, per-RT)
+========================================================= */
+function renderDaftarKas(elId, docs){
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  let saldo = 0;
+  if(docs.length === 0){
+    el.innerHTML = '<p class="empty-state">Belum ada transaksi.</p>';
+  }
+  docs.forEach(doc => {
+    const d = doc.data();
+    saldo += d.jumlah;
+    const tgl = (d.tanggal && typeof d.tanggal.toDate === 'function') ? labelTanggalDate(d.tanggal.toDate()) : (d.tanggalLabel || '');
+    el.innerHTML += `
+      <div class="list-item">
+        <div><p class="title">${d.keterangan}</p><p class="subtitle">${tgl}</p></div>
+        <span class="${d.jumlah >= 0 ? 'amount-green' : 'amount-red'}">${d.jumlah >= 0 ? '+' : '-'}${formatRupiah(Math.abs(d.jumlah))}</span>
+      </div>`;
+  });
+  return saldo;
+}
+
+function loadKas(){
+  db.collection('kas').where('kategori', '==', 'umum').get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const saldo = renderDaftarKas('kaswarga-list', docs);
+    document.getElementById('kaswarga-saldo').textContent = formatRupiah(saldo);
+  }).catch(err => tampilkanErrorMuat('kaswarga-list', err));
+
+  const rt = currentProfileData.rt;
+  db.collection('kas').where('kategori', '==', 'perRT').where('rt', '==', rt).get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const saldo = renderDaftarKas('iuranrt-list', docs);
+    document.getElementById('iuranrt-saldo').textContent = formatRupiah(saldo);
+  }).catch(err => tampilkanErrorMuat('iuranrt-list', err));
+}
+
+/* =========================================================
+   16. RINCIAN PENGELUARAN (baca saja, terpisah Kas Warga & Iuran Per-RT)
+========================================================= */
+function renderDaftarPengeluaran(elId, docs){
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  let total = 0;
+  if(docs.length === 0){
+    el.innerHTML = '<p class="empty-state">Belum ada data pengeluaran.</p>';
+  }
+  docs.forEach(doc => {
+    const d = doc.data();
+    total += d.jumlah;
+    const tgl = (d.tanggal && typeof d.tanggal.toDate === 'function') ? labelTanggalDate(d.tanggal.toDate()) : (d.tanggalLabel || '');
+    el.innerHTML += `
+      <div class="list-item">
+        <div><p class="title">${d.keterangan}</p><p class="subtitle">${tgl}</p></div>
+        <span class="title">${formatRupiah(d.jumlah)}</span>
+      </div>`;
+  });
+  return total;
+}
+
+function loadPengeluaran(){
+  db.collection('pengeluaran').where('kategori', '==', 'umum').get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const total = renderDaftarPengeluaran('pengeluaran-kaswarga-list', docs);
+    document.getElementById('pengeluaran-kaswarga-total').textContent = formatRupiah(total);
+  }).catch(err => tampilkanErrorMuat('pengeluaran-kaswarga-list', err));
+
+  const rt = currentProfileData.rt;
+  db.collection('pengeluaran').where('kategori', '==', 'perRT').where('rt', '==', rt).get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const total = renderDaftarPengeluaran('pengeluaran-iuranrt-list', docs);
+    document.getElementById('pengeluaran-iuranrt-total').textContent = formatRupiah(total);
+  }).catch(err => tampilkanErrorMuat('pengeluaran-iuranrt-list', err));
+}
+
+/* =========================================================
+   17. PWA: DAFTARKAN SERVICE WORKER
+========================================================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+/* =========================================================
+   18. PWA: TOMBOL INSTAL DI HALAMAN DAFTAR
+========================================================= */
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('btn-install-app');
+  if(btn) btn.hidden = false;
+});
+
+const btnInstallApp = document.getElementById('btn-install-app');
+if(btnInstallApp){
+  btnInstallApp.addEventListener('click', async () => {
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    btnInstallApp.hidden = true;
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if(btnInstallApp) btnInstallApp.hidden = true;
+});
+
+/* =========================================================
+   19. FUNGSI UPLOAD FOTO INFORMASI (dipakai super admin & admin RT)
+========================================================= */
+function unggahFotoInformasi(file, onDone, onError, progressElId){
+  const progressEl = document.getElementById(progressElId);
+  if(progressEl) progressEl.textContent = 'Mengunggah foto...';
+  const ref = storage.ref('informasi/' + Date.now() + '_' + file.name);
+  ref.put(file)
+    .then(snapshot => snapshot.ref.getDownloadURL())
+    .then(url => {
+      if(progressEl) progressEl.textContent = '';
+      onDone(url);
+    })
+    .catch(err => {
+      if(progressEl) progressEl.textContent = '';
+      onError(err);
+    });
+}
+
+/* =========================================================
+   20. SUPER ADMIN: KELOLA TAGIHAN
+========================================================= */
+isiOpsiRT(document.getElementById('atr-rt'), false);
+
+function loadSaTagihan(){
+  db.collection('pengaturan').doc('tagihan').get().then(doc => {
+    document.getElementById('at-tanggal').value = doc.exists ? (doc.data().tanggalPenagihan || 10) : 10;
+  }).catch(err => console.error(err));
+  db.collection('jenisTagihan').get().then(snap => {
+    const el = document.getElementById('at-jenis-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada jenis tagihan. Tambahkan lewat form di bawah.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.nama}</p><p class="subtitle">${formatRupiah(d.jumlah)} / bulan</p></div>
+          <i data-icon="trash" data-del-jenis="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-jenis]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('jenisTagihan').doc(icon.getAttribute('data-del-jenis')).delete().then(loadSaTagihan).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('at-jenis-list', err));
+  loadAtrRiwayat();
+}
+
+document.getElementById('at-simpan-tanggal').addEventListener('click', () => {
+  const tanggal = Number(document.getElementById('at-tanggal').value);
+  if(!tanggal || tanggal < 1 || tanggal > 28) return;
+  db.collection('pengaturan').doc('tagihan').set({ tanggalPenagihan: tanggal }, { merge: true })
+    .then(() => tampilkanAlert('Tanggal penagihan tersimpan.', true))
+    .catch(err => tampilkanAlert('Gagal menyimpan: ' + err.message));
+});
+
+document.getElementById('form-jenis-tagihan').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = document.getElementById('at-nama').value.trim();
+  const jumlah = Number(document.getElementById('at-jumlah').value);
+  const errorEl = document.getElementById('at-error');
+  if(!nama || !jumlah){
+    errorEl.textContent = 'Nama dan jumlah wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('jenisTagihan').add({ nama, jumlah }).then(() => {
+    document.getElementById('at-nama').value = '';
+    document.getElementById('at-jumlah').value = '';
+    loadSaTagihan();
+  }).catch(err => tampilkanErrorSimpan('at-error', err));
+});
+
+document.getElementById('at-generate').addEventListener('click', async () => {
+  const ok = await tampilkanKonfirmasi('Buat tagihan bulan ini untuk semua warga di semua RT berdasarkan jenis tagihan yang ada?');
+  if(!ok) return;
+  Promise.all([
+    db.collection('jenisTagihan').get(),
+    db.collection('pengaturan').doc('tagihan').get(),
+    db.collection('warga').where('role', '==', 'warga').get()
+  ]).then(([jenisSnap, tanggalDoc, wargaSnap]) => {
+    const rincian = jenisSnap.docs.map(d => ({ nama: d.data().nama, jumlah: d.data().jumlah }));
+    const total = rincian.reduce((sum, r) => sum + Number(r.jumlah), 0);
+    const tanggal = tanggalDoc.exists ? (tanggalDoc.data().tanggalPenagihan || 10) : 10;
+    const periode = periodeBulanIni();
+    const batch = db.batch();
+    wargaSnap.forEach(wDoc => {
+      const ref = db.collection('tagihan').doc();
+      batch.set(ref, {
+        uid: wDoc.id,
+        rt: wDoc.data().rt || '',
+        kategori: 'umum',
+        periode,
+        total,
+        status: 'Belum lunas',
+        jatuhTempo: 'Tanggal ' + tanggal,
+        rincian,
+        dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+    return batch.commit();
+  }).then(() => tampilkanAlert('Tagihan bulan ini berhasil dibuat untuk semua warga.', true))
+    .catch(err => tampilkanAlert('Gagal membuat tagihan: ' + err.message));
+});
+
+document.getElementById('form-tagihan-per-rt').addEventListener('submit', async e => {
+  e.preventDefault();
+  const rt = document.getElementById('atr-rt').value;
+  const nama = document.getElementById('atr-nama').value.trim();
+  const jumlah = Number(document.getElementById('atr-jumlah').value);
+  const errorEl = document.getElementById('atr-error');
+  if(!nama || !jumlah){
+    errorEl.textContent = 'Nama iuran dan jumlah wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  const ok = await tampilkanKonfirmasi(`Buat tagihan "${nama}" sebesar ${formatRupiah(jumlah)} untuk semua warga RT ${rt}?`);
+  if(!ok) return;
+  Promise.all([
+    db.collection('pengaturan').doc('tagihan').get(),
+    db.collection('warga').where('role', '==', 'warga').where('rt', '==', rt).get()
+  ]).then(([tanggalDoc, wargaSnap]) => {
+    if(wargaSnap.empty){
+      errorEl.textContent = 'Belum ada warga terdaftar di RT ini.';
+      return;
+    }
+    const tanggal = tanggalDoc.exists ? (tanggalDoc.data().tanggalPenagihan || 10) : 10;
+    const periode = periodeBulanIni();
+    const batch = db.batch();
+    wargaSnap.forEach(wDoc => {
+      const ref = db.collection('tagihan').doc();
+      batch.set(ref, {
+        uid: wDoc.id,
+        rt,
+        kategori: 'perRT',
+        periode,
+        total: jumlah,
+        status: 'Belum lunas',
+        jatuhTempo: 'Tanggal ' + tanggal,
+        rincian: [{ nama, jumlah }],
+        dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+    batch.set(db.collection('riwayatTagihanRT').doc(), {
+      rt, nama, jumlah,
+      jumlahWarga: wargaSnap.size,
+      dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    return batch.commit();
+  }).then(() => {
+    if(!errorEl.textContent){
+      tampilkanAlert('Tagihan per-RT berhasil dibuat untuk RT ' + rt + '.', true);
+      document.getElementById('atr-nama').value = '';
+      document.getElementById('atr-jumlah').value = '';
+      loadAtrRiwayat();
+    }
+  }).catch(err => tampilkanErrorSimpan('atr-error', err));
+});
+
+function loadAtrRiwayat(){
+  db.collection('riwayatTagihanRT').get().then(snap => {
+    const el = document.getElementById('atr-riwayat');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada riwayat pembuatan tagihan per-RT.</p>';
+      return;
+    }
+    urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada').forEach(doc => {
+      const d = doc.data();
+      const tgl = (d.dibuatPada && typeof d.dibuatPada.toDate === 'function') ? labelTanggalDate(d.dibuatPada.toDate()) : '';
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">RT ${d.rt} &middot; ${d.nama}</p><p class="subtitle">${formatRupiah(d.jumlah)} &times; ${d.jumlahWarga} warga &middot; ${tgl}</p></div>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('atr-riwayat', err));
+}
+
+/* =========================================================
+   21. SUPER ADMIN: WARGA PER-RT
+========================================================= */
+isiOpsiRT(document.getElementById('swr-rt'), false);
+document.getElementById('swr-rt').addEventListener('change', loadSaWargaRT);
+
+function loadSaWargaRT(){
+  const rt = document.getElementById('swr-rt').value;
+  document.getElementById('swr-rt-label').textContent = 'RT ' + rt;
+  db.collection('warga').where('role', '==', 'warga').where('rt', '==', rt).get().then(snap => {
+    const el = document.getElementById('swr-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada warga terdaftar di RT ini.</p>';
+      return;
+    }
+    let no = 1;
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${no}. ${d.nama}</p><p class="subtitle">Blok ${d.blok || '-'} No.${d.noRumah || '-'} &middot; ${d.hp || '-'}</p></div>
+          <a href="https://wa.me/${nomorWhatsApp(d.hp)}" target="_blank" rel="noopener" class="icon-circle icon-circle-green" style="text-decoration:none;">${ICONS.phone}</a>
+        </div>`;
+      no++;
+    });
+  }).catch(err => tampilkanErrorMuat('swr-list', err));
+}
+
+/* =========================================================
+   22. SUPER ADMIN: INFORMASI WARGA (broadcast)
+========================================================= */
+isiOpsiRT(document.getElementById('sai-rt'), false);
+
+document.getElementById('sai-tujuan').addEventListener('change', () => {
+  document.getElementById('sai-rt-wrap').hidden = document.getElementById('sai-tujuan').value !== 'rt';
+});
+
+function loadSaInformasi(){
+  db.collection('informasi').orderBy('tanggal', 'desc').get().then(snap => {
+    const el = document.getElementById('sai-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada informasi yang dipublikasikan.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      const tujuanLabel = d.tujuan === 'rt' ? ('RT ' + d.rtTarget) : 'Semua warga';
+      el.innerHTML += `
+        <div class="list-item">
+          <div class="left-row">
+            ${d.gambarUrl ? `<img src="${d.gambarUrl}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;" />` : ''}
+            <div><p class="title">${d.judul}</p><p class="subtitle">${d.kategori || 'Info'} &middot; ${tujuanLabel}</p></div>
+          </div>
+          <i data-icon="trash" data-del-sai="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-sai]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('informasi').doc(icon.getAttribute('data-del-sai')).delete().then(loadSaInformasi).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('sai-list', err));
+}
+
+document.getElementById('form-sa-informasi').addEventListener('submit', e => {
+  e.preventDefault();
+  const judul = document.getElementById('sai-judul').value.trim();
+  const isi = document.getElementById('sai-isi').value.trim();
+  const kategori = document.getElementById('sai-kategori').value;
+  const tujuan = document.getElementById('sai-tujuan').value;
+  const rtTarget = tujuan === 'rt' ? document.getElementById('sai-rt').value : null;
+  const tayangMulai = document.getElementById('sai-tayang-mulai').value || null;
+  const tayangSampai = document.getElementById('sai-tayang-sampai').value || null;
+  const fileInput = document.getElementById('sai-foto');
+  const file = fileInput.files[0];
+  const errorEl = document.getElementById('sai-error');
+  if(!judul || !isi){
+    errorEl.textContent = 'Judul dan isi wajib diisi.';
+    return;
+  }
+  if(tayangMulai && tayangSampai && tayangMulai > tayangSampai){
+    errorEl.textContent = 'Tanggal "Tayang mulai" tidak boleh setelah "Tayang sampai".';
+    return;
+  }
+  errorEl.textContent = '';
+
+  const simpan = (gambarUrl) => {
+    db.collection('informasi').add({
+      judul, isi, kategori, tujuan, rtTarget,
+      dariRole: 'super_admin',
+      tayangMulai, tayangSampai,
+      gambarUrl: gambarUrl || null,
+      tanggal: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      document.getElementById('sai-judul').value = '';
+      document.getElementById('sai-isi').value = '';
+      document.getElementById('sai-tayang-mulai').value = '';
+      document.getElementById('sai-tayang-sampai').value = '';
+      fileInput.value = '';
+      loadSaInformasi();
+    }).catch(err => tampilkanErrorSimpan('sai-error', err));
+  };
+
+  if(file){
+    unggahFotoInformasi(file, simpan, err => tampilkanErrorSimpan('sai-error', err), 'sai-foto-progress');
+  } else {
+    simpan(null);
+  }
+});
+
+/* =========================================================
+   23. SUPER ADMIN: INFORMASI RT (kanal permintaan per-RT)
+========================================================= */
+isiOpsiRT(document.getElementById('sar-rt'), false);
+document.getElementById('sar-rt').addEventListener('change', loadSaInformasiRT);
+
+function loadSaInformasiRT(){
+  const rt = document.getElementById('sar-rt').value;
+  db.collection('permintaanRT').where('rt', '==', rt).get().then(snap => {
+    const el = document.getElementById('sar-riwayat');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada riwayat pesan dengan RT ini.</p>';
+      return;
+    }
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+    docs.forEach(doc => {
+      const d = doc.data();
+      const dariLabel = d.dariRole === 'super_admin' ? 'Pusat' : ('RT ' + d.rt);
+      el.innerHTML += `
+        <div class="list-item" style="flex-direction:column;align-items:stretch;">
+          <p class="title">${dariLabel}</p>
+          <p class="subtitle">${d.pesan}</p>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('sar-riwayat', err));
+}
+
+document.getElementById('form-sa-permintaan').addEventListener('submit', e => {
+  e.preventDefault();
+  const rt = document.getElementById('sar-rt').value;
+  const pesan = document.getElementById('sar-pesan').value.trim();
+  const errorEl = document.getElementById('sar-error');
+  if(!pesan){
+    errorEl.textContent = 'Pesan tidak boleh kosong.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('permintaanRT').add({
+    rt, pesan,
+    dariRole: 'super_admin',
+    dariNama: currentProfileData.nama || 'Super admin',
+    dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    document.getElementById('sar-pesan').value = '';
+    loadSaInformasiRT();
+  }).catch(err => tampilkanErrorSimpan('sar-error', err));
+});
+
+/* =========================================================
+   23a. SUPER ADMIN: PENGELUARAN TAGIHAN (Kas Warga & Iuran Per-RT)
+========================================================= */
+isiOpsiRT(document.getElementById('pir-rt'), false);
+
+function loadSaPengeluaran(){
+  db.collection('pengeluaran').where('kategori', '==', 'umum').get().then(snap => {
+    const el = document.getElementById('pkw-riwayat');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada pengeluaran Kas Warga.</p>';
+      return;
+    }
+    urutkanBerdasarkanTanggal(snap.docs, 'tanggal').forEach(doc => {
+      const d = doc.data();
+      const tgl = (d.tanggal && typeof d.tanggal.toDate === 'function') ? labelTanggalDate(d.tanggal.toDate()) : '';
+      el.innerHTML += `<div class="list-item"><div><p class="title">${d.keterangan}</p><p class="subtitle">${tgl}</p></div><span class="amount-red">-${formatRupiah(d.jumlah)}</span></div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('pkw-riwayat', err));
+
+  db.collection('pengeluaran').where('kategori', '==', 'perRT').get().then(snap => {
+    const el = document.getElementById('pir-riwayat');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada pengeluaran Iuran Per-RT.</p>';
+      return;
+    }
+    urutkanBerdasarkanTanggal(snap.docs, 'tanggal').forEach(doc => {
+      const d = doc.data();
+      const tgl = (d.tanggal && typeof d.tanggal.toDate === 'function') ? labelTanggalDate(d.tanggal.toDate()) : '';
+      el.innerHTML += `<div class="list-item"><div><p class="title">RT ${d.rt} &middot; ${d.keterangan}</p><p class="subtitle">${tgl}</p></div><span class="amount-red">-${formatRupiah(d.jumlah)}</span></div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('pir-riwayat', err));
+}
+
+document.getElementById('form-pengeluaran-kaswarga').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nominal = Number(document.getElementById('pkw-nominal').value);
+  const pesan = document.getElementById('pkw-pesan').value.trim();
+  const errorEl = document.getElementById('pkw-error');
+  if(!nominal || !pesan){
+    errorEl.textContent = 'Nominal dan keterangan wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  const ok = await tampilkanKonfirmasi(`Catat pengeluaran Kas Warga sebesar ${formatRupiah(nominal)} untuk "${pesan}"?`);
+  if(!ok) return;
+  const tanggalLabel = labelTanggalHariIni();
+  const batch = db.batch();
+  batch.set(db.collection('kas').doc(), {
+    keterangan: pesan, jumlah: -Math.abs(nominal), kategori: 'umum',
+    tanggal: firebase.firestore.FieldValue.serverTimestamp(), tanggalLabel
+  });
+  batch.set(db.collection('pengeluaran').doc(), {
+    keterangan: pesan, jumlah: Math.abs(nominal), kategori: 'umum',
+    tanggal: firebase.firestore.FieldValue.serverTimestamp(), tanggalLabel
+  });
+  batch.commit().then(() => {
+    document.getElementById('pkw-nominal').value = '';
+    document.getElementById('pkw-pesan').value = '';
+    tampilkanAlert('Pengeluaran Kas Warga berhasil dicatat.', true);
+    loadSaPengeluaran();
+  }).catch(err => tampilkanErrorSimpan('pkw-error', err));
+});
+
+document.getElementById('form-pengeluaran-iuranrt').addEventListener('submit', async e => {
+  e.preventDefault();
+  const rt = document.getElementById('pir-rt').value;
+  const nominal = Number(document.getElementById('pir-nominal').value);
+  const pesan = document.getElementById('pir-pesan').value.trim();
+  const errorEl = document.getElementById('pir-error');
+  if(!nominal || !pesan){
+    errorEl.textContent = 'Nominal dan keterangan wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  const ok = await tampilkanKonfirmasi(`Catat pengeluaran Iuran Per-RT sebesar ${formatRupiah(nominal)} untuk RT ${rt} - "${pesan}"?`);
+  if(!ok) return;
+  const tanggalLabel = labelTanggalHariIni();
+  const batch = db.batch();
+  batch.set(db.collection('kas').doc(), {
+    keterangan: pesan, jumlah: -Math.abs(nominal), kategori: 'perRT', rt,
+    tanggal: firebase.firestore.FieldValue.serverTimestamp(), tanggalLabel
+  });
+  batch.set(db.collection('pengeluaran').doc(), {
+    keterangan: pesan, jumlah: Math.abs(nominal), kategori: 'perRT', rt,
+    tanggal: firebase.firestore.FieldValue.serverTimestamp(), tanggalLabel
+  });
+  batch.commit().then(() => {
+    document.getElementById('pir-nominal').value = '';
+    document.getElementById('pir-pesan').value = '';
+    tampilkanAlert('Pengeluaran Iuran Per-RT berhasil dicatat.', true);
+    loadSaPengeluaran();
+  }).catch(err => tampilkanErrorSimpan('pir-error', err));
+});
+
+/* =========================================================
+   23b. SUPER ADMIN: KONTAK DARURAT (global, dikelola bersama)
+========================================================= */
+function loadSaKontak(){
+  db.collection('kontakDarurat').get().then(snap => {
+    const el = document.getElementById('sak-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada kontak darurat.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.nama}</p><p class="subtitle">${d.nomor}</p></div>
+          <i data-icon="trash" data-del-kontak-sa="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-kontak-sa]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('kontakDarurat').doc(icon.getAttribute('data-del-kontak-sa')).delete().then(loadSaKontak).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('sak-list', err));
+}
+
+document.getElementById('form-sa-kontak').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = document.getElementById('sak-nama').value.trim();
+  const nomor = document.getElementById('sak-nomor').value.trim();
+  const errorEl = document.getElementById('sak-error');
+  if(!nama || !nomor){
+    errorEl.textContent = 'Nama dan no. HP wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('kontakDarurat').add({ nama, nomor, darurat: true }).then(() => {
+    document.getElementById('sak-nama').value = '';
+    document.getElementById('sak-nomor').value = '';
+    loadSaKontak();
+  }).catch(err => tampilkanErrorSimpan('sak-error', err));
+});
+
+/* =========================================================
+   24. ADMIN RT: BADGE NOTIFIKASI
+========================================================= */
+function loadAdminRTBadges(){
+  const rt = currentProfileData.rt;
+  db.collection('surat').where('status', '==', 'Diajukan').where('rt', '==', rt).get().then(snap => {
+    setBadge('badge-rt-surat', snap.size);
+  }).catch(err => console.error(err));
+  db.collection('laporan').where('status', '==', 'Diterima').where('rt', '==', rt).get().then(snap => {
+    setBadge('badge-rt-lapor', snap.size);
+  }).catch(err => console.error(err));
+}
+function setBadge(id, count){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(count > 0){
+    el.textContent = count > 99 ? '99+' : count;
+    el.hidden = false;
+  } else {
+    el.hidden = true;
+  }
+}
+
+/* =========================================================
+   25. ADMIN RT: WARGA SAYA
+========================================================= */
+function loadRtWargaSaya(){
+  const rt = currentProfileData.rt;
+  document.getElementById('rt-warga-title').textContent = 'Warga saya RT ' + rt;
+  db.collection('warga').where('role', '==', 'warga').where('rt', '==', rt).get().then(snap => {
+    const el = document.getElementById('rws-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada warga terdaftar di RT ini.</p>';
+      return;
+    }
+    let no = 1;
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${no}. ${d.nama}</p><p class="subtitle">Blok ${d.blok || '-'} No.${d.noRumah || '-'} &middot; ${d.hp || '-'}</p></div>
+          <a href="https://wa.me/${nomorWhatsApp(d.hp)}" target="_blank" rel="noopener" class="icon-circle icon-circle-green" style="text-decoration:none;">${ICONS.phone}</a>
+        </div>`;
+      no++;
+    });
+  }).catch(err => tampilkanErrorMuat('rws-list', err));
+}
+
+/* =========================================================
+   26. ADMIN RT: INFORMASI RT (broadcast ke warga)
+========================================================= */
+function loadRtInformasi(){
+  const rt = currentProfileData.rt;
+  db.collection('informasi').orderBy('tanggal', 'desc').get().then(snap => {
+    const el = document.getElementById('rti-list');
+    el.innerHTML = '';
+    const relevan = snap.docs.filter(doc => {
+      const d = doc.data();
+      return d.tujuan === 'semua' || d.rtTarget === rt;
+    });
+    if(relevan.length === 0){
+      el.innerHTML = '<p class="empty-state">Belum ada informasi yang dipublikasikan.</p>';
+      return;
+    }
+    relevan.forEach(doc => {
+      const d = doc.data();
+      const tujuanLabel = d.tujuan === 'rt' ? ('RT ' + d.rtTarget) : 'Semua RT';
+      const bisaHapus = d.dariRole === 'admin_rt' && d.rtTarget === rt;
+      el.innerHTML += `
+        <div class="list-item">
+          <div class="left-row">
+            ${d.gambarUrl ? `<img src="${d.gambarUrl}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;" />` : ''}
+            <div><p class="title">${d.judul}</p><p class="subtitle">${d.kategori || 'Info'} &middot; ${tujuanLabel}</p></div>
+          </div>
+          ${bisaHapus ? `<i data-icon="trash" data-del-rti="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>` : ''}
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-rti]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('informasi').doc(icon.getAttribute('data-del-rti')).delete().then(loadRtInformasi).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('rti-list', err));
+}
+
+document.getElementById('form-rt-informasi').addEventListener('submit', e => {
+  e.preventDefault();
+  const judul = document.getElementById('rti-judul').value.trim();
+  const isi = document.getElementById('rti-isi').value.trim();
+  const kategori = document.getElementById('rti-kategori').value;
+  const target = document.getElementById('rti-target').value;
+  const rt = currentProfileData.rt;
+  const tujuan = target === 'semua' ? 'semua' : 'rt';
+  const rtTarget = target === 'semua' ? null : rt;
+  const tayangMulai = document.getElementById('rti-tayang-mulai').value || null;
+  const tayangSampai = document.getElementById('rti-tayang-sampai').value || null;
+  const fileInput = document.getElementById('rti-foto');
+  const file = fileInput.files[0];
+  const errorEl = document.getElementById('rti-error');
+  if(!judul || !isi){
+    errorEl.textContent = 'Judul dan isi wajib diisi.';
+    return;
+  }
+  if(tayangMulai && tayangSampai && tayangMulai > tayangSampai){
+    errorEl.textContent = 'Tanggal "Tayang mulai" tidak boleh setelah "Tayang sampai".';
+    return;
+  }
+  errorEl.textContent = '';
+
+  const simpan = (gambarUrl) => {
+    db.collection('informasi').add({
+      judul, isi, kategori, tujuan, rtTarget,
+      dariRole: 'admin_rt',
+      dariRT: rt,
+      tayangMulai, tayangSampai,
+      gambarUrl: gambarUrl || null,
+      tanggal: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      document.getElementById('rti-judul').value = '';
+      document.getElementById('rti-isi').value = '';
+      document.getElementById('rti-tayang-mulai').value = '';
+      document.getElementById('rti-tayang-sampai').value = '';
+      fileInput.value = '';
+      loadRtInformasi();
+      loadBannerInformasiRT();
+    }).catch(err => tampilkanErrorSimpan('rti-error', err));
+  };
+
+  if(file){
+    unggahFotoInformasi(file, simpan, err => tampilkanErrorSimpan('rti-error', err), 'rti-foto-progress');
+  } else {
+    simpan(null);
+  }
+});
+
+/* =========================================================
+   27. ADMIN RT: ACC SURAT (per-RT)
+========================================================= */
+function loadRtSurat(){
+  const rt = currentProfileData.rt;
+  db.collection('surat').where('rt', '==', rt).get().then(snap => {
+    const elMenunggu = document.getElementById('rt-surat-list');
+    const elRiwayat = document.getElementById('rt-surat-riwayat');
+    elMenunggu.innerHTML = '';
+    elRiwayat.innerHTML = '';
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+    const menunggu = docs.filter(d => d.data().status === 'Diajukan');
+    const riwayat = docs.filter(d => d.data().status !== 'Diajukan');
+
+    if(menunggu.length === 0){
+      elMenunggu.innerHTML = '<p class="empty-state">Tidak ada pengajuan surat yang menunggu.</p>';
+    }
+    menunggu.forEach(doc => {
+      const d = doc.data();
+      elMenunggu.innerHTML += `
+        <div class="list-item" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;"><p class="title">${d.namaWarga || 'Warga'}</p><span class="pill pill-red">Menunggu</span></div>
+          <p class="subtitle">${d.jenis} &middot; ${d.keperluan}</p>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn btn-primary" style="margin:0;flex:1;" data-acc="${doc.id}">ACC</button>
+            <button class="btn btn-secondary" style="margin:0;flex:1;" data-tolak="${doc.id}">Tolak</button>
+          </div>
+        </div>`;
+    });
+    document.querySelectorAll('[data-acc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        db.collection('surat').doc(btn.getAttribute('data-acc')).update({ status: 'Disetujui' })
+          .then(() => { loadRtSurat(); loadAdminRTBadges(); })
+          .catch(err => tampilkanAlert('Gagal menyetujui: ' + err.message));
+      });
+    });
+    document.querySelectorAll('[data-tolak]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        db.collection('surat').doc(btn.getAttribute('data-tolak')).update({ status: 'Ditolak' })
+          .then(() => { loadRtSurat(); loadAdminRTBadges(); })
+          .catch(err => tampilkanAlert('Gagal menolak: ' + err.message));
+      });
+    });
+
+    if(riwayat.length === 0){
+      elRiwayat.innerHTML = '<p class="empty-state">Belum ada riwayat ACC surat.</p>';
+    }
+    riwayat.forEach(doc => {
+      const d = doc.data();
+      const pillClass = d.status === 'Disetujui' ? 'pill-green' : 'pill-red';
+      elRiwayat.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.namaWarga || 'Warga'} &middot; ${d.jenis}</p><p class="subtitle">${d.keperluan}</p></div>
+          <span class="pill ${pillClass}">${d.status}</span>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('rt-surat-list', err));
+}
+
+/* =========================================================
+   28. ADMIN RT: LAPORAN WARGA (per-RT, otomatis pindah ke riwayat saat Selesai)
+========================================================= */
+function loadRtLapor(){
+  const rt = currentProfileData.rt;
+  db.collection('laporan').where('rt', '==', rt).get().then(snap => {
+    const elAktif = document.getElementById('rt-lapor-list');
+    const elRiwayat = document.getElementById('rt-lapor-riwayat');
+    elAktif.innerHTML = '';
+    elRiwayat.innerHTML = '';
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada').slice(0, 60);
+    const aktif = docs.filter(d => d.data().status !== 'Selesai');
+    const riwayat = docs.filter(d => d.data().status === 'Selesai');
+
+    if(aktif.length === 0){
+      elAktif.innerHTML = '<p class="empty-state">Tidak ada laporan yang sedang berjalan.</p>';
+    }
+    aktif.forEach(doc => {
+      const d = doc.data();
+      elAktif.innerHTML += `
+        <div class="list-item" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;"><p class="title">${d.namaWarga || 'Warga'} &middot; ${d.kategori}</p></div>
+          <p class="subtitle">${d.lokasi} &middot; ${d.deskripsi}</p>
+          <select data-status-id="${doc.id}" style="margin-top:8px;">
+            <option value="Diterima" ${d.status === 'Diterima' ? 'selected' : ''}>Diterima</option>
+            <option value="Diproses" ${d.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+            <option value="Selesai" ${d.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+          </select>
+        </div>`;
+    });
+    document.querySelectorAll('[data-status-id]').forEach(sel => {
+      const nilaiAwal = sel.value;
+      sel.addEventListener('change', () => {
+        db.collection('laporan').doc(sel.getAttribute('data-status-id')).update({ status: sel.value })
+          .then(() => { loadAdminRTBadges(); loadRtLapor(); })
+          .catch(err => { tampilkanAlert('Gagal menyimpan status: ' + err.message); sel.value = nilaiAwal; });
+      });
+    });
+
+    if(riwayat.length === 0){
+      elRiwayat.innerHTML = '<p class="empty-state">Belum ada laporan yang selesai.</p>';
+    }
+    riwayat.forEach(doc => {
+      const d = doc.data();
+      elRiwayat.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.namaWarga || 'Warga'} &middot; ${d.kategori}</p><p class="subtitle">${d.lokasi} &middot; ${d.deskripsi}</p></div>
+          <span class="pill pill-green">Selesai</span>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('rt-lapor-list', err));
+}
+
+/* =========================================================
+   29. ADMIN RT: CCTV (global, dikelola bersama)
+========================================================= */
+function loadRtCctv(){
+  db.collection('cctv').get().then(snap => {
+    const el = document.getElementById('rtc-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada CCTV terdaftar.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.lokasi}</p><p class="subtitle">${d.link || '-'}</p></div>
+          <i data-icon="trash" data-del-cctv="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-cctv]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('cctv').doc(icon.getAttribute('data-del-cctv')).delete().then(loadRtCctv).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('rtc-list', err));
+}
+
+document.getElementById('form-rt-cctv').addEventListener('submit', e => {
+  e.preventDefault();
+  const lokasi = document.getElementById('rtc-lokasi').value.trim();
+  const link = document.getElementById('rtc-link').value.trim();
+  const errorEl = document.getElementById('rtc-error');
+  if(!lokasi || !link){
+    errorEl.textContent = 'Nama lokasi dan link wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('cctv').add({ lokasi, link, status: 'Aktif' }).then(() => {
+    document.getElementById('rtc-lokasi').value = '';
+    document.getElementById('rtc-link').value = '';
+    loadRtCctv();
+  }).catch(err => tampilkanErrorSimpan('rtc-error', err));
+});
+
+/* =========================================================
+   30. ADMIN RT: KONTAK DARURAT (global, dikelola bersama)
+========================================================= */
+function loadRtKontak(){
+  db.collection('kontakDarurat').get().then(snap => {
+    const el = document.getElementById('rtk-list');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada kontak darurat.</p>';
+      return;
+    }
+    snap.forEach(doc => {
+      const d = doc.data();
+      el.innerHTML += `
+        <div class="list-item">
+          <div><p class="title">${d.nama}</p><p class="subtitle">${d.nomor}</p></div>
+          <i data-icon="trash" data-del-kontak="${doc.id}" style="cursor:pointer;color:var(--text-muted);"></i>
+        </div>`;
+    });
+    renderIkonBaru();
+    document.querySelectorAll('[data-del-kontak]').forEach(icon => {
+      icon.addEventListener('click', () => {
+        db.collection('kontakDarurat').doc(icon.getAttribute('data-del-kontak')).delete().then(loadRtKontak).catch(err => tampilkanAlert('Gagal menghapus: ' + err.message));
+      });
+    });
+  }).catch(err => tampilkanErrorMuat('rtk-list', err));
+}
+
+document.getElementById('form-rt-kontak').addEventListener('submit', e => {
+  e.preventDefault();
+  const nama = document.getElementById('rtk-nama').value.trim();
+  const nomor = document.getElementById('rtk-nomor').value.trim();
+  const errorEl = document.getElementById('rtk-error');
+  if(!nama || !nomor){
+    errorEl.textContent = 'Nama dan no. HP wajib diisi.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('kontakDarurat').add({ nama, nomor, darurat: true }).then(() => {
+    document.getElementById('rtk-nama').value = '';
+    document.getElementById('rtk-nomor').value = '';
+    loadRtKontak();
+  }).catch(err => tampilkanErrorSimpan('rtk-error', err));
+});
+
+/* =========================================================
+   31. ADMIN RT: KAS RT (read-only — Kas Warga global + Iuran Per-RT milik RT sendiri)
+========================================================= */
+function loadRtKas(){
+  db.collection('kas').where('kategori', '==', 'umum').get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const saldo = renderDaftarKas('rt-kaswarga-list', docs);
+    document.getElementById('rt-kaswarga-saldo').textContent = formatRupiah(saldo);
+  }).catch(err => tampilkanErrorMuat('rt-kaswarga-list', err));
+
+  const rt = currentProfileData.rt;
+  db.collection('kas').where('kategori', '==', 'perRT').where('rt', '==', rt).get().then(snap => {
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'tanggal');
+    const saldo = renderDaftarKas('rt-iuranrt-list', docs);
+    document.getElementById('rt-iuranrt-saldo').textContent = formatRupiah(saldo);
+  }).catch(err => tampilkanErrorMuat('rt-iuranrt-list', err));
+}
+
+/* =========================================================
+   32. ADMIN RT: AJUKAN KE PUSAT (kanal permintaan)
+========================================================= */
+function loadRtPusat(){
+  const rt = currentProfileData.rt;
+  db.collection('permintaanRT').where('rt', '==', rt).get().then(snap => {
+    const el = document.getElementById('rtp-riwayat');
+    el.innerHTML = '';
+    if(snap.empty){
+      el.innerHTML = '<p class="empty-state">Belum ada riwayat pesan.</p>';
+      return;
+    }
+    const docs = urutkanBerdasarkanTanggal(snap.docs, 'dibuatPada');
+    docs.forEach(doc => {
+      const d = doc.data();
+      const dariLabel = d.dariRole === 'super_admin' ? 'Pusat' : 'Saya';
+      el.innerHTML += `
+        <div class="list-item" style="flex-direction:column;align-items:stretch;">
+          <p class="title">${dariLabel}</p>
+          <p class="subtitle">${d.pesan}</p>
+        </div>`;
+    });
+  }).catch(err => tampilkanErrorMuat('rtp-riwayat', err));
+}
+
+document.getElementById('form-rt-permintaan').addEventListener('submit', e => {
+  e.preventDefault();
+  const pesan = document.getElementById('rtp-pesan').value.trim();
+  const errorEl = document.getElementById('rtp-error');
+  if(!pesan){
+    errorEl.textContent = 'Pesan tidak boleh kosong.';
+    return;
+  }
+  errorEl.textContent = '';
+  db.collection('permintaanRT').add({
+    rt: currentProfileData.rt,
+    pesan,
+    dariRole: 'admin_rt',
+    dariNama: currentProfileData.nama || 'Admin RT',
+    dibuatPada: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(() => {
+    document.getElementById('rtp-pesan').value = '';
+    loadRtPusat();
+  }).catch(err => tampilkanErrorSimpan('rtp-error', err));
+});
+
+</script>
+</body>
+</html>
